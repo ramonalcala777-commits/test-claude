@@ -1813,7 +1813,7 @@ function treeReady(t,A){return TGEN.m.has(tgKey(t,A));}
 function pregen(cell,A,until){const sg=sigOf(A);if(TGEN.sig!==sg){TGEN.m.clear();TGEN.sig=sg;}const o=treeOpt();for(const t of cell.trees){const k=tgKey(t,A);if(TGEN.m.has(k))continue;if(performance.now()>until)return false;TGEN.m.set(k,genTree(seedOf(t),A,t.t>0?Object.assign({},o,{male:1}):o));}return true;}
 function buildChunk(cell,A){const g=buildChunkGen(cell,A);let r;do{r=g.next();}while(!r.done);return r.value;}
 function* buildChunkGen(cell,A){
-  const q=Q[S.quality],G=growth(A),prod=prodOf(S.year),tutor=S.year<=2029,two=S.year>=2027,grp=new THREE.Group();grp.userData.adult=A>=3.6;const AS=adultScale(A),trR=new Map();
+  const q=Q[S.quality],G=growth(A),prod=prodOf(S.year),tutor=S.year<=2029,two=S.year>=2027,grp=new THREE.Group();grp.userData.adult=A>=3.6;grp.userData.yr=S.year;const AS=adultScale(A),trR=new Map();
   const M=new THREE.Matrix4(),Sc=new THREE.Vector3(),P=new THREE.Vector3(),X=new THREE.Vector3(),Y=new THREE.Vector3(),Z=new THREE.Vector3(),B=new THREE.Matrix4(),W=new THREE.Matrix4(),Qt=new THREE.Quaternion();
   const bark=new GB(),barkF=new GB(),barkI=new GB();const marcList=[],volList=[],leafList=[],budList=[],litterList=[],fruit=[],male=[],nutList=[],cutList=[];const lab26=S.year===LAB_YEAR;const sidesBy=[8,5,4,3,3];
   for(const t of cell.trees){
@@ -1874,7 +1874,7 @@ function* buildChunkGen(cell,A){
       const ox=Math.cos(t.rot)*0.034,oz=-Math.sin(t.rot)*0.034;
       M.makeRotationY(0).setPosition(t.u+ox,0,t.v+oz);sm.setMatrixAt(i,M);
       const tk=Math.min(1.3,Math.max(1,(G.trunkR+0.024)/0.034));M.makeRotationY(t.rot).scale(Sc.set(tk,1,tk)).setPosition(t.u+ox*0.5,0.86+r()*0.1,t.v+oz*0.5);tm.setMatrixAt(i,M);});
-    (tutor?[pm,sm,tm]:[pm]).forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;grp.add(m);});grp.userData.pm=pm;}
+    (tutor?[pm,sm,tm]:S.year<2031?[pm]:[]).forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;grp.add(m);});if(S.year<2031)grp.userData.pm=pm;}
   /* suelo del trozo: matas, amapolas, gomas, franja húmeda, plántulas y palitos */
   const cu0=cell.gx*CH.W,cu1=cu0+CH.W,cv0=cell.gz*CH.H,cv1=cv0+CH.H,rc=rng(hashI(cell.gx*7919,cell.gz*104729));
   const dens=q.tufts/4940;const tl=[],pl=[],cvl=[];
@@ -1955,7 +1955,7 @@ function* buildAssetsGen(A){
       for(const [x,y] of [[0,-0.5],[1,-0.5],[0,0.5],[1,0.5]]){P.copy(l.p).addScaledVector(X,x*ss).addScaledVector(Y,y*ss);gb.cu=[(x+l.at)/4,y+0.5];ids.push(gb.v(P.x,P.y,P.z,Z.x,Z.y,Z.z,col));}
       gb.tri(ids[0],ids[1],ids[2]);gb.tri(ids[2],ids[1],ids[3]);});
     gb.cu=[0.2,0.5];gb.cs=[0,0,0,0];gb.cb=[0,0,0];
-    {const pc=COL.prot,seg=8;const ring0=[],ring1=[];
+    if(S.year<2031){const pc=COL.prot,seg=8;const ring0=[],ring1=[]; /* v36: desde 2031 el 3D no dibuja protectores (los árboles adultos de Ramón no los llevan) */
       for(let s=0;s<=seg;s++){const a=s/seg*(6.283-0.42),pr=Math.max(0.05,G.trunkR*1.1+0.012),x=Math.cos(a)*pr,z=Math.sin(a)*pr;ring0.push(gb.v(x,0,z,x*20,0,z*20,pc));ring1.push(gb.v(x,0.6,z,x*20,0,z*20,pc));}
       for(let s=0;s<seg;s++){gb.tri(ring0[s],ring1[s],ring0[s+1]);gb.tri(ring0[s+1],ring1[s],ring1[s+1]);}}
     (lt?lite:variants).push(gb.build());yield;
@@ -1976,7 +1976,7 @@ function* buildAssetsGen(A){
       const shade=mixC(cc,COL.leafL,clamp((tri[0][1]-1)/(2*ch+0.01),0,0.6));const a=tri.map(p=>gb.v(p[0],p[1],p[2],_v1.x,_v1.y,_v1.z,shade));gb.tri(a[0],a[1],a[2]);}});
   gb.cs=[0,0,0,0];gb.cb=[0,0,0];
   const bc=COL.trunk;{const i0=gb.v(-0.03,0,0,0,0,1,bc),i1=gb.v(0.03,0,0,0,0,1,bc),i2=gb.v(0,1.1,0,0,0,1,bc);gb.tri(i0,i1,i2);gb.tri(i0,i2,i1);}
-  if(!Q[S.quality].far1){const q0=[[-0.05,0,-0.05],[0.05,0,-0.05],[0.05,0,0.05],[-0.05,0,0.05]];for(let s=0;s<4;s++){const a=q0[s],b=q0[(s+1)%4];const i0=gb.v(a[0],0,a[2],a[0],0,a[2],pc),i1=gb.v(b[0],0,b[2],b[0],0,b[2],pc),i2=gb.v(a[0],0.6,a[2],a[0],0,a[2],pc),i3=gb.v(b[0],0.6,b[2],b[0],0,b[2],pc);gb.tri(i0,i2,i1);gb.tri(i1,i2,i3);}}
+  if(!Q[S.quality].far1){const pc=S.year<2031?COL.prot:C('#6e5d4c');const q0=[[-0.05,0,-0.05],[0.05,0,-0.05],[0.05,0,0.05],[-0.05,0,0.05]];for(let s=0;s<4;s++){const a=q0[s],b=q0[(s+1)%4];const i0=gb.v(a[0],0,a[2],a[0],0,a[2],pc),i1=gb.v(b[0],0,b[2],b[0],0,b[2],pc),i2=gb.v(a[0],0.6,a[2],a[0],0,a[2],pc),i3=gb.v(b[0],0.6,b[2],b[0],0,b[2],pc);gb.tri(i0,i2,i1);gb.tri(i1,i2,i3);}}
   const farGeo=gb.build();
   const far=new THREE.InstancedMesh(farGeo,MAT.far,ALL.length);far.frustumCulled=false;
   return {A,variants,lite,vfr,lfr,farGeo,far,fx:FX};
