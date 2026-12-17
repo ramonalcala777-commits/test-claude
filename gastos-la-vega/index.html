@@ -402,7 +402,7 @@ window.__DATA__ = {"implantacion_2025": [{"partida": "Preparación suelo", "eur_
         <div class="lv-chart pz-chart" id="pz-chart-a" data-grp="a"></div>
       </div>
     </div>
-    <p class="lv-note pz-how">La línea es la media de cada mes; al pasar el dedo o el ratón ves el precio exacto de cada hoja semanal. Los tramos de puntos son los meses sin sesión de la Lonja (normalmente en verano). En septiembre de 2026 la Lonja cambió los calibres del abierto (antes 18-19 y 23-25 mm, ahora 18-20 y 21-25 mm): cada línea une el calibre equivalente.</p>
+    <p class="lv-note pz-how">La línea es la media de cada mes; al pasar el dedo o el ratón ves el precio exacto de cada hoja semanal. Los tramos de puntos son los meses sin sesión de la Lonja (normalmente en verano). El calibre del abierto es el número de pistachos por onza: cuanto más bajo, más grande el pistacho. En septiembre de 2026 la Lonja cambió los calibres (antes 18-19 y 23-25, ahora 18-20 y 21-25): cada línea une el calibre equivalente.</p>
     <div class="lv-card">
       <h3>Últimas hojas de la Lonja (€/kg)</h3>
       <div class="lv-tablewrap"><table class="lv-table pz-table" id="pz-table"></table></div>
@@ -664,8 +664,8 @@ dash.calc('meses_2026', {
   const SER = [
     { k: 'kg', g: 'g', end: 'Kerman', nm: 'Kerman grano', ab: 'K. grano', col: '#2F5320', m: (p) => /^Kerman grano/.test(p) },
     { k: 'lg', g: 'g', end: 'Larnaka', nm: 'Larnaka grano', ab: 'L. grano', col: '#A9566F', m: (p) => /^Larnaka grano/.test(p) },
-    { k: 'ap', g: 'a', end: 'Pequeño', nm: 'Kerman abierto', short: 'Abierto pequeño', ab: 'Ab.', col: '#5E8F2E', m: (p) => /^Kerman abierto (18-19|18-20) /.test(p) },
-    { k: 'ag', g: 'a', end: 'Grande', nm: 'Kerman abierto', short: 'Abierto grande', ab: 'Ab.', col: '#C79A3A', m: (p) => /^Kerman abierto (23-25|21-25) /.test(p) },
+    { k: 'ap', g: 'a', end: 'Grande', nm: 'Kerman abierto', short: 'Abierto grande', ab: 'Ab.', col: '#5E8F2E', m: (p) => /^Kerman abierto (18-19|18-20) /.test(p) },
+    { k: 'ag', g: 'a', end: 'Pequeño', nm: 'Kerman abierto', short: 'Abierto pequeño', ab: 'Ab.', col: '#C79A3A', m: (p) => /^Kerman abierto (23-25|21-25) /.test(p) },
   ];
   const st = { rows: [], sis: 'Convencional', rng: 3 };
   const eur = (v) => v == null ? '—' : v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00a0€';
@@ -680,7 +680,7 @@ dash.calc('meses_2026', {
     const rs = st.rows.filter((r) => r.sistema === st.sis);
     return SER.map((s) => ({ ...s, pts: rs.filter((r) => s.m(r.producto)).map((r) => ({ d: new Date(r.fecha + 'T12:00:00'), f: r.fecha, v: r.precio, p: r.producto })).sort((a, b) => a.d - b.d) }));
   }
-  function label(p) { const m = p.match(/abierto (\d\d)-(\d\d) mm/); return m ? m[1] + '\u2011' + m[2] + '\u00a0mm' : ''; }
+  function label(p) { const m = p.match(/abierto (\d\d)-(\d\d) mm/); return m ? 'cal.\u00a0' + m[1] + '\u2011' + m[2] : ''; }
   function kpis(S) {
     const box = document.getElementById('pz-kpis'); box.replaceChildren();
     for (const s of S) {
@@ -783,7 +783,7 @@ dash.calc('meses_2026', {
     const th = document.createElement('thead'); const hr = document.createElement('tr');
     const h0 = document.createElement('th'); h0.textContent = 'Hoja'; hr.append(h0);
     for (const s of S) { const h = document.createElement('th'); h.className = 'r'; const lp = s.pts.length ? label(s.pts[s.pts.length - 1].p) : ''; const lg = document.createElement('span'); lg.className = 'pz-lg'; lg.textContent = (s.k === 'kg' || s.k === 'lg') ? s.nm : 'Abierto' + (lp ? ' ' + lp : '');
-      const ab = document.createElement('span'); ab.className = 'pz-ab'; ab.textContent = s.ab + (lp ? ' ' + lp.replace('\u00a0mm', '') : '');
+      const ab = document.createElement('span'); ab.className = 'pz-ab'; ab.textContent = s.ab + (lp ? ' ' + lp.replace('cal.\u00a0', '') : '');
       h.append(lg, ab); hr.append(h); }
     th.append(hr); const tb = document.createElement('tbody');
     for (const f of fechas) { const tr = document.createElement('tr'); const d = document.createElement('td'); const dl = document.createElement('span'); dl.className = 'pz-lg'; dl.textContent = fdate(f); const ds = document.createElement('span'); ds.className = 'pz-ab'; ds.textContent = fdate(f).slice(0, 6) + f.slice(2, 4); d.append(dl, ds); tr.append(d);
