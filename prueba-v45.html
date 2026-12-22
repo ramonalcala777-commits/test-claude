@@ -2515,7 +2515,7 @@ void main(){
      float lt=1.0;if(vLf.z<0.5){float h=dot(texture2D(map,vUv,1.6).rgb,vec3(0.35,0.50,0.15));vec3 sX=dFdx(vW),sY=dFdy(vW);float g=clamp(dFdx(h),-0.04,0.04)*dot(sX,uSunD)/max(dot(sX,sX),1e-8)+clamp(dFdy(h),-0.04,0.04)*dot(sY,uSunD)/max(dot(sY,sY),1e-8);lt=clamp(1.0-g*0.0046,0.62,1.4);}
      col=c*(vLd*sh*mix(1.0,lt,k)+vLa*mix(1.0,0.80+0.20*lt,k));
      float nv=1.0-clamp(dot(Ng,V),0.0,1.0),F=(0.014+0.062*nv*nv*nv)*(1.0-0.8*uYellow)*(1.0-uSnow);vec3 R=reflect(-V,Ng);float sl=dot(uSkyC,vec3(0.33));vec3 env=mix(uGndC*0.55,mix(uSkyC,sl*vec3(1.0,1.02,0.92),0.80)*1.5,smoothstep(-0.25,0.45,R.y));
-     col+=env*F*(0.25+0.75*vAo)*(0.35+0.65*sf)*k+uSunC*vec3(0.95,1.0,0.92)*(sh*(1.0-uSnow)*mix(vSp*0.10,0.05*vSp+0.20*exp2(-32.0*(1.0-max(dot(R,uSunD),0.0))),k));}}
+     col+=env*F*(0.25+0.75*vAo)*(0.35+0.65*sf)*k+uSunC*vec3(0.95,1.0,0.92)*(sh*(1.0-uSnow)*mix(vSp*0.10,0.05*vSp+0.065*exp2(-32.0*(1.0-max(dot(R,uSunD),0.0))),k));}}
 #else
   vec3 col=c*(vLd*sh+vLa)+uSunC*(vSp*0.10*sh*(1.0-uSnow))*vec3(0.93,1.0,0.90);
 #endif
@@ -6331,7 +6331,7 @@ function ftFocus(){ // a qué distancia está lo que miras
   nearTrees(o.x,o.z,40,t=>{const rx=t.u-o.x,rz=t.v-o.z,h=Math.hypot(d.x,d.z)||1e-3,s=(rx*d.x+rz*d.z)/(h*h);if(s<0.5)return;const y=o.y+d.y*s,off=Math.hypot(o.x+d.x*s-t.u,o.z+d.z*s-t.v),r=y>0.9&&y<t.h?t.ext*0.75:0.15;if(off<r&&y<t.h)best=Math.min(best,Math.max(0.6,s-(r-off)*0.6));});return best;}
 function ftStart(){
   if(FT.on||FT.wait)return;if(PS.on)paseo(false);tween=null;if(S.cam!=='libre')setCam('libre');S.dayPlay=S.yearPlay=false;
-  FT.wait=performance.now();document.body.classList.add('fotom');$('fotoBar').hidden=false;$('fotoT').textContent='Preparando…';$('fotoP').style.width='0%';hideCard();
+  FT.done=false;$('fotoS').disabled=true;FT.wait=performance.now();document.body.classList.add('fotom');$('fotoBar').hidden=false;$('fotoT').textContent='Preparando…';$('fotoP').style.width='0%';hideCard();
   FT.sv={r0:BQ.r0,r1:BQ.r1,gov:GOV.on,k:GOV.k};GOV.on=false;GOV.k=1;BQ.r0=Math.max(BQ.r0,TOUCHDEV?15:19);BQ.r1=Math.max(BQ.r1,TOUCHDEV?45:62);FT.w=0;}
 /* se llama en cada fotograma: espera a que todo esté quieto y cargado, y entonces revela */
 function ftTick(now){
@@ -6341,7 +6341,7 @@ function ftTick(now){
   if(FT.n>=5||FT.n>=FT.N)ftShow();$('fotoP').style.width=Math.round(100*FT.n/FT.N)+'%';
   if(FT.n>=FT.N){$('fotoT').textContent='Foto lista';$('fotoS').disabled=false;FT.done=true;}else $('fotoT').textContent='Revelando… '+Math.round(100*FT.n/FT.N)+' %';
   last=now;return true;}
-function ftSize(){const W=canvas.clientWidth||innerWidth,H=canvas.clientHeight||innerHeight,mx=TOUCHDEV?1.6e6:3.7e6,k=Math.min(3,Math.sqrt(mx/(W*H)),renderer.capabilities.maxTextureSize/Math.max(W,H));return [Math.round(W*k),Math.round(H*k)];}
+function ftSize(){const W=canvas.clientWidth||innerWidth,H=canvas.clientHeight||innerHeight,mx=FT.mx||(TOUCHDEV?1.6e6:3.7e6),k=Math.min(3,Math.sqrt(mx/(W*H)),renderer.capabilities.maxTextureSize/Math.max(W,H));return [Math.round(W*k),Math.round(H*k)];}
 function ftBegin(){
   FT.wait=0;FT.on=true;FT.done=false;FT.idle=0;FT.n=0;FT.ms=30;FT.N=FT.Nt||(TOUCHDEV?96:168);const [W,H]=ftSize();FT.W=W;FT.H=H;
   const ty=!TOUCHDEV&&renderer.extensions.get('EXT_color_buffer_float')?THREE.FloatType:THREE.HalfFloatType,o=t=>({minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,type:t,stencilBuffer:false,depthBuffer:false,generateMipmaps:false});
