@@ -2596,9 +2596,9 @@ function bosqueDate(P){const prod=prodOf(S.year),f=FST.f,m=FST.m;LU.uMarc.value=
 /* ---- calidad automática: primero se acerca el detalle, después se baja la resolución ---- */
 const GOV={k:1,a:[],t:0,lo:0,hi:0,on:true};
 function govTick(now,dms){if(!GOV.on||VM||document.hidden||dms>400||!CH.warm||CH.ab||BQ.bake.length||UPD.on){GOV.a.length=0;GOV.t=now;return;}GOV.a.push(dms);if(now-GOV.t<1200)return;GOV.t=now;if(GOV.a.length<8){GOV.a.length=0;return;}
-  const a=GOV.a.sort((x,y)=>x-y),m=a[Math.floor(a.length*0.6)];GOV.a=[];const T=TOUCHDEV?25:20.5;
-  if(m>T){GOV.hi=0;if(++GOV.lo>=1){GOV.lo=0;if(GOV.k>0.56)GOV.k=Math.max(0.55,GOV.k-(m>32?0.18:0.09));else{const mn=TOUCHDEV?0.8:0.7;if(DR.s>mn+0.01&&m>(TOUCHDEV?30:22)){DR.s=Math.max(mn,DR.s-0.08);setPR();}}}}
-  else if(m<(TOUCHDEV?18:17.2)){GOV.lo=0;if(++GOV.hi>=4){GOV.hi=0;if(DR.s<0.99){DR.s=Math.min(1,DR.s+0.06);setPR();}else if(GOV.k<1)GOV.k=Math.min(1,GOV.k+0.06);}}else{GOV.lo=0;GOV.hi=0;}}
+  const a=GOV.a.sort((x,y)=>x-y),m=a[Math.floor(a.length*0.6)];GOV.a=[];const T=TOUCHDEV?27:22.3;
+  if(m>T){GOV.hi=0;if(++GOV.lo>=1){GOV.lo=0;if(GOV.k>0.56)GOV.k=Math.max(0.55,GOV.k-(m>32?0.18:0.09));else{const mn=TOUCHDEV?0.8:0.7;if(DR.s>mn+0.01&&m>(TOUCHDEV?30:25)){DR.s=Math.max(mn,DR.s-0.08);setPR();}}}}
+  else if(m<(TOUCHDEV?20:19.2)){GOV.lo=0;if(++GOV.hi>=3){GOV.hi=0;if(DR.s<0.99){DR.s=Math.min(1,DR.s+0.06);setPR();}else if(GOV.k<1)GOV.k=Math.min(1,GOV.k+0.06);}}else{GOV.lo=0;GOV.hi=0;}}
 const BQR={baja:[9,30],media:[12,37],alta:[19,64]};
 function bosqueQual(){const r=BQR[S.quality];BQ.r0=r[0];BQ.r1=r[1];BQ.dirty=true;BQ.shDirty=true;if(IMP.rt){IMP.alloc();if(IMP.fresh){bakeAll();BQ.first=false;}}}
 function bosqueTex(){const mk=(src,u,srgb)=>{if(!src)return;const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.anisotropy=Math.min(4,ANISO);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;u.value=t;bakeAll();BQ.shDirty=true;};im.src=src;};
