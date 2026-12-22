@@ -6363,8 +6363,8 @@ function ftLight(dir,r,g,b,sc){SUNDIR.copy(dir);SF.copy(FT.sf);sun.target.positi
 function ftSample(){
   const i=FT.n,q=i+1,sunny=i%3===0,cl=skyU.uCloud.value;
   // un poco de temblor de la cámara (bordes limpios) y, si se quiere, fondo suave como en una cámara de verdad
-  camera.position.copy(FT.cp);camera.quaternion.copy(FT.cq);if(FT.blur){const a=ftH(q,11)*6.283,r=Math.sqrt(ftH(q,13))*Math.min(0.0105,0.0026*FT.fd+0.0015);_fx.set(1,0,0).applyQuaternion(FT.cq);_fy.set(0,1,0).applyQuaternion(FT.cq);const f=_fd.set(0,0,-1).applyQuaternion(FT.cq).multiplyScalar(FT.fd).add(FT.cp).clone();camera.position.addScaledVector(_fx,Math.cos(a)*r).addScaledVector(_fy,Math.sin(a)*r);const u=camera.up.clone();camera.up.copy(_fy);camera.lookAt(f);camera.up.copy(u);}
-  camera.setViewOffset(FT.W,FT.H,ftH(q,2)-0.5,ftH(q,3)-0.5,FT.W,FT.H);camera.updateMatrixWorld();
+  camera.position.copy(FT.cp);camera.quaternion.copy(FT.cq);let ox=ftH(q,2)-0.5,oy=ftH(q,3)-0.5;if(FT.blur){const a=ftH(q,11)*6.283,r=Math.sqrt(ftH(q,13))*Math.min(0.0105,0.0026*FT.fd+0.0015),dx=Math.cos(a)*r,dy=Math.sin(a)*r,f=FT.H/2/Math.tan(camera.fov*DEG/2)/FT.fd;_fx.set(1,0,0).applyQuaternion(FT.cq);_fy.set(0,1,0).applyQuaternion(FT.cq);camera.position.addScaledVector(_fx,dx).addScaledVector(_fy,dy);ox-=dx*f;oy+=dy*f;} // como un objetivo: lo enfocado no se mueve
+  camera.setViewOffset(FT.W,FT.H,ox,oy,FT.W,FT.H);camera.updateMatrixWorld();
   if(sunny){const k=i/3+1,a=ftH(k,2)*6.283,r=Math.sqrt(ftH(k,3))*(0.0075+0.05*cl);_fx.set(0,1,0).cross(FT.sd).normalize();_fy.crossVectors(FT.sd,_fx);_fd.copy(FT.sd).addScaledVector(_fx,Math.cos(a)*r).addScaledVector(_fy,Math.sin(a)*r).normalize();ftLight(_fd.clone(),FT.sun.r*3,FT.sun.g*3,FT.sun.b*3,0);}
   else{const k=Math.floor(i/3)*2+(i%3),y=Math.max(0.05,ftH(k,2)),a=ftH(k,3)*6.283,r=Math.sqrt(1-y*y);_fd.set(r*Math.cos(a),y,r*Math.sin(a));FT.skyAt(_fd,_fc);const w=2*1.5*0.86,mx=(c,m)=>0.35+0.65*c/Math.max(m,1e-3);ftLight(_fd.clone(),FT.sky.r*w*mx(_fc.r,FT.sm.r),FT.sky.g*w*mx(_fc.g,FT.sm.g),FT.sky.b*w*mx(_fc.b,FT.sm.b),1);}
   BQ.shDirty=true;SHT.cool=0;SHT.hi=false;const e=renderer.toneMappingExposure;shadowTick(performance.now());
