@@ -3617,7 +3617,7 @@ function vLabShots(L){const k=L.id,tr=(f,hour,fov,w,x)=>Object.assign({w,hour,fo
   return [tr((q,p,H)=>labCam(H,[4,3,6]),11.9,45,1)];}
 /* planos entre labor y labor; id = la labor anterior */
 function vMoveShots(id,D){const S=(w,hour,fov,f,x)=>Object.assign({w,hour,fov,f},x||{});const t=VS.T0;
-  const port=(a0,a1,r,h,ty)=>q=>{const [H,e]=vSize(t),R=r*(0.55+e*0.95),a=a0+(a1-a0)*q;return [[t.u+Math.cos(a)*R,h+H*0.38,t.v+Math.sin(a)*R],[t.u,ty===undefined?H*0.60:ty,t.v]];};
+  const port=(a0,a1,r,h,ty)=>q=>{const [H,e]=vSize(t),R=r*(0.55+e*0.95),a=a0+(a1-a0)*q;return [[t.u+Math.cos(a)*R,h+H*0.38,t.v+clamp(Math.sin(a)*R,-3.35,3.35)],[t.u,ty===undefined?H*0.60:ty,t.v]];};
   const alley=(x0,x1,h,side,ht)=>q=>{const x=x0+(x1-x0)*q;return [[t.u+x,h,t.v+3.25*side+x*SLOPE],[t.u+x+11,ht===undefined?h+0.15:ht,t.v+3.1*side]];};
   const crane=(h0,h1)=>q=>{const e=q*q*(3-2*q);return [[t.u-6-3*q,h0+(h1-h0)*e,t.v+3.0],[t.u+12,h0*0.8+0.4*e,t.v+1.0]];};
   const drone=q=>[[t.u-62+44*q,15-8.6*q,t.v+30-19*q],[t.u+6*q,1.0,t.v+1.5]];
