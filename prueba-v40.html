@@ -3707,8 +3707,8 @@ function hgBuild(){
   HG.built=S.quality;const q={baja:0.45,media:0.65,alta:1.2}[S.quality]||0.8,G=HG.g=new THREE.Group(),quad=new THREE.PlaneGeometry(1,1);
   const put=(geo,mat,ro)=>{const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=ro;G.add(m);return m;};
   // 1 · piedras cayendo (con su estela) y lluvia fina entre ellas
-  put(hgInst(quad,Math.round(8200*q),11),hgMat(`varying float vA,vK;varying vec2 vQ;
-void main(){float rain=step(aS.w,0.42),big=pow(aS.y,5.0-2.5*uBig);float v=mix(12.0+11.0*big,9.0,rain),R=mix(24.0,16.0,rain),H=uTop;
+  put(hgInst(quad,Math.round(4300*q),11),hgMat(`varying float vA,vK;varying vec2 vQ;
+void main(){float rain=step(aS.w,0.42),big=pow(aS.y,5.0-2.5*uBig);float v=mix(12.0+11.0*big,9.0,rain),R=mix(17.0,11.5,rain),H=uTop;
   float cy=uT*v/H+aS.x*7.0+aS.z,k=floor(cy),f=cy-k;vec2 h=vec2(h1(vec2(aId,k)),h1(vec2(aId+0.5,k+3.0)));
   vec3 wv=vec3(uW.x*(0.75+0.5*aS.z),-v,uW.y);vec2 p=h*2.0*R;p=uCam.xz+mod(p-uCam.xz+R,vec2(2.0*R))-R;
   vec3 P=vec3(p.x+wv.x*(f-0.5)*H/v,H*(1.0-f),p.y+wv.z*(f-0.5)*H/v);
@@ -3716,16 +3716,16 @@ void main(){float rain=step(aS.w,0.42),big=pow(aS.y,5.0-2.5*uBig);float v=mix(12
   vec3 d=normalize(wv),V=normalize(P-uCam),sd=normalize(cross(d,V));float L=mix(v*0.018,0.42,rain);
   P+=sd*position.x*w-d*(position.y+0.5)*L;vQ=uv;vK=rain;
   vA=on*mix(0.92,0.20,rain)*min(1.0,sz/w*1.9)*smoothstep(0.35,1.3,ds)*mix(0.55,1.0,smoothstep(1.0,5.0,ds))*(1.0-0.45*smoothstep(12.0,R,ds));
-  gl_Position=on>0.5?projectionMatrix*viewMatrix*vec4(P,1.0):vec4(2.0,2.0,2.0,1.0);}`,
+  gl_Position=on>0.5&&ds>0.7&&dot(P-uCam,vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]))<0.0?projectionMatrix*viewMatrix*vec4(P,1.0):vec4(2.0,2.0,2.0,1.0);}`,
 `uniform vec3 uLum;varying float vA,vK;varying vec2 vQ;void main(){float x=abs(vQ.x-0.5)*2.0;float a=vA*(1.0-x*x)*mix(smoothstep(0.0,0.06,vQ.y)*(1.0-smoothstep(0.25,1.0,vQ.y)*0.86),1.0-vQ.y,vK);if(a<0.004)discard;
   gl_FragColor=vec4(uLum*mix(1.45,1.05,vK)*(1.0-0.12*x),a);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
 }`),7);
   // 2 · rebotes: cada piedra cae, bota dos o tres veces, rueda y se queda. Una parte sale despedida desde las copas
-  put(hgInst(quad,Math.round(3600*q),12),hgMat(`varying vec2 vQ;varying float vS,vF;
+  put(hgInst(quad,Math.round(2300*q),12),hgMat(`varying vec2 vQ;varying float vS,vF;
 float hop(float t,float v){return max(0.0,v*t-4.9*t*t);}
-void main(){float T=1.7+1.6*aS.x,cy=uT/T+aS.y,k=floor(cy),t=(cy-k)*T;vec3 h=h3(vec2(aId,k+1.0)),h2=h3(vec2(aId+7.7,k+5.0));float R=13.0;
+void main(){float T=1.7+1.6*aS.x,cy=uT/T+aS.y,k=floor(cy),t=(cy-k)*T;vec3 h=h3(vec2(aId,k+1.0)),h2=h3(vec2(aId+7.7,k+5.0));float R=10.5;
   float can=step(0.70,aS.w);vec2 c=uCam.xz+mod(h.xy*2.0*R-uCam.xz+R,vec2(2.0*R))-R;float y0=0.0;vec4 tr=pick(h2.x);
   float an=h.x*6.2831853;vec2 dr=vec2(cos(an+h2.y*4.0),sin(an+h2.y*4.0));
   if(can>0.5){float rr=sqrt(h.y);c=tr.xy+vec2(cos(an),sin(an))*rr*tr.w;y0=tr.z*(1.0-0.34*rr*rr);dr=normalize(vec2(cos(an),sin(an))+dr*0.5);}
@@ -3734,7 +3734,7 @@ void main(){float T=1.7+1.6*aS.x,cy=uT/T+aS.y,k=floor(cy),t=(cy-k)*T;vec3 h=h3(v
   float go=min(t,t1+0.55)+0.0;c+=(dr*hv*0.55+uW*0.10)*go;
   float sz=(0.0062+0.0125*pow(h2.y,4.0-2.0*uBig))*(0.85+0.5*uBig);float gone=1.0-smoothstep(T-0.22,T,t);
   float on=step(aS.z*0.98+0.01,uDens)*step(0.001,can>0.5?tr.w:1.0);vec3 P=vec3(c.x,max(y,0.0)+sz*0.8,c.y);float ds=distance(P,uCam),r=max(sz*gone,ds*uPx*0.7*gone);
-  vF=min(1.0,sz/max(r,1e-5)*1.5)*(1.0-smoothstep(9.0,R,ds));vS=h2.z;vQ=position.xy*2.0;
+  vF=min(1.0,sz/max(r,1e-5)*1.5)*(1.0-smoothstep(7.5,R,ds));vS=h2.z;vQ=position.xy*2.0;
   vec4 mv=viewMatrix*vec4(P,1.0);mv.xy+=position.xy*2.0*r;gl_Position=on>0.5?projectionMatrix*mv:vec4(2.0,2.0,2.0,1.0);}`,
 `uniform vec3 uLum;varying vec2 vQ;varying float vS,vF;void main(){float d=dot(vQ,vQ);if(d>1.0)discard;vec3 N=vec3(vQ,sqrt(1.0-d));
   float l=0.50+0.42*N.y+0.16*N.z,core=smoothstep(0.75,0.1,d);vec3 c=mix(vec3(0.70,0.78,0.86),vec3(1.0),0.35+0.65*core*(0.6+0.4*vS));c*=l;c+=pow(max(0.0,dot(N,normalize(vec3(0.25,0.8,0.55)))),26.0)*0.55;
