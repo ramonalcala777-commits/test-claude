@@ -1,5 +1,5 @@
 /* Película: reloj propio, un fotograma cada vez */
-(()=>{const F=window.FILM={ver:5};
+(()=>{const F=window.FILM={ver:6};
 F.VT=performance.now()+1000;F.on=false;
 const rn=performance.now.bind(performance);performance.now=()=>F.on?F.VT:rn();
 F.real=rn;
@@ -88,12 +88,13 @@ FILM.cosecha=(t,ang)=>{if(!FILM.cx){buildTractor();if(!SPR.p)sprInit();const G=n
 (()=>{const F=window.FILM,T0=()=>TREES[51];const L=(a,b,q)=>a+(b-a)*q,ss=q=>{q=clamp(q,0,1);return q*q*(3-2*q);},s5=q=>{q=clamp(q,0,1);return q*q*q*(q*(q*6-15)+10);};
 const dirAz=()=>vSun();
 F.age=(y,d)=>{const st=d>86&&d<214?0.02:0.01;return Math.round(ageOf(y,d)/st)*st;};
-F.fecha=(y,d,h,A)=>{F.A=A===undefined?null:A;S.clouds=F.nub===undefined?seasonClouds(d):F.nub;F.date(y,d,h);FOGD*=F.fog||0.5;U.uFrost.value=0;};
+F.G=0.12;F.mez=(y,d)=>{const a0=ageOf(y,1),a1=ageOf(y,300),a=ageOf(y,d),n=Math.max(1,Math.ceil((a1-a0)/F.G)),x=clamp((a-a0)/(a1-a0),0,1)*n,k=Math.min(n-1,Math.floor(x)),w=x-k,K=i=>Math.round((a0+(a1-a0)*i/n)*100)/100;return w>0.985?[K(k+1),K(k+1),0]:w<0.015?[K(k),K(k),0]:[K(k),K(k+1),w];};
+F.fecha=(y,d,h,A)=>{F.B=null;if(Array.isArray(A)){if(A[2]>0)F.B=A;A=A[0];}F.A=A===undefined?null:A;S.clouds=F.nub===undefined?seasonClouds(d):F.nub;F.date(y,d,h);FOGD*=F.fog||0.5;U.uFrost.value=0;};
 // el árbol de siempre: mismo encuadre, la cámara se retira despacio según crece
 F.camArbol=Y=>{const t=T0(),a=2.42+0.05*Math.sin(Y*1.1),R=3.7+0.62*Math.max(0,Y-0.4),p=[t.u+Math.cos(a)*R,1.35+0.06*Y,t.v+clamp(Math.sin(a)*R,-3.35,3.35)];F.cam(p,[t.u+0.55,0.95+0.20*Y,t.v],38);};
 const anio=(y,d0,d1,q)=>{ // el invierno pasa deprisa
   const w=[[1,0],[75,0.10],[125,0.36],[215,0.62],[290,0.72],[345,0.95],[365,1]],f=x=>pw(w.map(k=>k),x),a=f(d0),b=f(d1),z=L(a,b,q);const inv=w.map(k=>[k[1],k[0]]);return pw(inv,z);};
-const arbol=(tr,n)=>({n,f(i,q){let k=0,x=q*tr.length;k=Math.min(tr.length-1,Math.floor(x));const [y,d0,d1]=tr[k],z=x-k,d=anio(y,d0,d1,z);const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,d,L(L(10.2,9.0,w),L(16.2,19.0,w),z),F.age(y,d));F.camArbol(y-2025+d/365);F.info={y,d};}});
+const arbol=(tr,n,mz)=>({n,ini(){CH.limit=mz?90:1;},fin(){CH.limit=1;},f(i,q){let k=0,x=q*tr.length;k=Math.min(tr.length-1,Math.floor(x));const [y,d0,d1]=tr[k],z=x-k,d=anio(y,d0,d1,z);const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,d,L(L(10.2,9.0,w),L(16.2,19.0,w),z),mz?F.mez(y,d):F.age(y,d));F.camArbol(y-2025+d/365);F.info={y,d};}});
 const P=F.P={};
 P.tierra={n:144,f(i,q){F.nub=0.42;F.fecha(2025,20,L(8.50,8.78,q));const s=dirAz(),t=T0();F.desnuda=true;const c=[t.u-6,t.v+10];F.cam([c[0]-s[0]*L(46,28,q)+8*q,L(2.0,6.5,ss(q)),c[1]-s[1]*L(46,28,q)],[c[0]+s[0]*60,L(3.5,2.5,q),c[1]+s[1]*60],44);}};
 P.filas={n:216,f(i,q){F.nub=0.30;F.fecha(2025,31,L(9.55,10.3,q));const t=T0(),e=ss(q);F.cam([t.u-34+20*q,L(5.5,23,e),t.v-27+8*q],[t.u+10,0,t.v+L(6,24,e)],46);F.front=t.v-24+Math.pow(clamp((q-0.03)/0.86,0,1),1.9)*620;}};
@@ -106,7 +107,7 @@ P.gomas={n:144,ini(){const t=T0();S.riego='seco';S.year=2027;F.corte=true;const 
       for(let k=0;k<14;k++){const d=new THREE.Mesh(new THREE.SphereGeometry(0.017,10,8),w);d.userData={z,k};F.gm.add(d);F.gt.push(d);}});world.add(F.gm);}
   F.gm.position.set(t.u,0,t.v);F.gm.visible=true;},f(i,q){const g=ss((q-0.45)/0.5),y=2027,d=L(14,152,s5((q-0.38)/0.5));F.nub=0.25;S.riego=q>0.62?'regando':'seco';F.fecha(y,d,L(11,13,q),F.age(y,d));if(!CUT.on)setCut(true);tween=null;CUT.hours=8;CUT.anim=clamp((q-0.62)/0.36,0,1)*12;refreshCut();
   const t=T0(),e=s5(q/0.42);F.gm.position.x=t.u-1.3*(1-s5((q-0.16)/0.30));{const wq=clamp((q-0.60)/0.05,0,1),T=i/30;F.gt.forEach(d=>{const u=d.userData,f=(T*1.25+u.k/14*3+(u.k%3)*0.13)%1,g2=u.k%2?0.18:0.72;d.position.set(g2,-0.19-1.05*f*f*0.8,u.z+0.004*(u.k%5-2));const s=wq*(0.7+0.5*((u.k*7)%5)/5);d.scale.set(s,s*(1+0.8*f),s);d.visible=wq>0&&d.position.y>-1.2;});}F.cam([t.u+L(7.6,4.7,e),L(2.3,0.86,e),t.v+L(-3.2,1.0,ss(q))],[t.u,L(0.95,0.02,e),t.v+0.05],L(42,40,e));},fin(){CanvasRenderingContext2D.prototype.fillText=F.ft;CanvasRenderingContext2D.prototype.strokeText=F.st;F.gm.visible=false;setCut.noBack=true;setCut(false);S.riego='seco';F.corte=false;}};
-P.arbol27=arbol([[2027,1,365],[2028,1,244]],144);
+P.arbol27=arbol([[2027,1,365],[2028,1,244]],144,1);
 const cos=(i0,f)=>({n:72,ini(){F.nub=0.06;},f(i,q){F.fecha(2028,250,L(18.9,19.15,(i+i0)/216));const t=T0(),c=F.cosecha(t,0.86),tt=(i+i0)/30,u=c.v.userData;
   const o=s5((i+i0-6)/50),cl=ss((i+i0-52)/16),ts=tt-2.45,D=3.6,on=ts>0&&ts<D?1:0;u.set(o,cl,tt);u.nuts(Math.max(0,ts),D,F.copa?F.copa[1]:1.0,1.35,F.copa?F.copa[0]:2.6);
   if(!t._u0){t._u0=t.u;t._v0=t.v;}const k=on*Math.min(1,ts*3)*Math.min(1,(D-ts)*3),w=Math.sin(tt*83.0),w2=Math.cos(tt*71.0);t.u=t._u0+0.030*k*w;t.v=t._v0+0.026*k*w2;u.H.position.set(0.02*k*w,0.006*k*w2,0.018*k*w2);c.T0.position.y=0.004*k*w;c.G.position.set(t._u0,0,t._v0);f(q,{u:t._u0,v:t._v0},tt);},
@@ -114,7 +115,7 @@ const cos=(i0,f)=>({n:72,ini(){F.nub=0.06;},f(i,q){F.fecha(2028,250,L(18.9,19.15
 P.cosecha1=cos(0,(q,t)=>F.cam([t.u-6.3+0.9*q,1.45+0.45*q,t.v-3.5+0.5*q],[t.u+0.9,1.35,t.v+0.55],42));
 P.cosecha2=cos(72,(q,t)=>F.cam([t.u-2.75+0.35*q,2.05-0.12*q,t.v-1.7+0.7*q],[t.u+0.05,1.55,t.v+0.05],44));
 P.cosecha3=cos(144,(q,t)=>F.cam([t.u-3.2-3.4*ss(q),4.6+3.4*ss(q),t.v-2.6-3.2*ss(q)],[t.u+1.4*q+0.4,0.9,t.v+0.5+1.8*q],42));
-P.arbol29=arbol([[2028,255,365],[2029,1,365]],144);
+P.arbol29=arbol([[2028,255,365],[2029,1,365]],144,1);
 P.tutores={n:144,ini(){F.nub=0.22;},f(i,q){const t=T0();F.fecha(2029,358,L(10.6,11.4,q));F.cam([t.u-4.6+3.6*q,1.05+0.25*q,t.v+1.75],[t.u+3.5+3.6*q,1.25+0.35*q,t.v-0.1],40);
   F.lift=(u)=>{const x=q*3.0-0.45-Math.max(0,(u-t.u+6))*0.052;return x<=0?0:x;};}};
 P.dron={n:216,f(i,q){const x=q*1.42+0.10,y=x<1?2030:2031,d=x<1?anio(2030,1,365,x):anio(2031,1,365,x-1);F.nub=undefined;const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,Math.min(d,232),L(L(10.5,9.5,w),L(16,18.5,w),x%1),F.age(y,d));const t=T0(),a=2.7-1.15*q,R=L(24,17,ss(q));F.cam([t.u+6+Math.cos(a)*R,L(9.5,6.8,ss(q)),t.v+Math.sin(a)*R],[t.u+6,1.6,t.v+2],42);F.info={y,d};}};
@@ -132,6 +133,7 @@ F.foto1=(id,i,out)=>{const p=P[id];if(F.cur!==id){if(F.cur&&P[F.cur].fin)P[F.cur
   F.step();const x=out.getContext('2d'),k=renderer.domElement;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   if(F.desnuda){F.bare(true);renderer.render(scene,camera);F.bare(false);}
   x.drawImage(k,0,0,out.width,out.height);
+  if(F.B){F.A=F.B[1];CH.dirtyRings=true;F.settle(6);F.step(0);x.globalAlpha=F.B[2];x.drawImage(k,0,0,out.width,out.height);x.globalAlpha=1;F.A=F.B[0];}
   if(F.front!==null&&F.front!==undefined&&i<p.n*0.93){F.bare(true);renderer.render(scene,camera);F.bare(false);
     const W=out.width,H=out.height,pr=u=>{const v=new THREE.Vector3(u,0,F.front+SLOPE*u).project(camera);return [(v.x+1)/2*W,(1-v.y)/2*H];};const cd=new THREE.Vector3();camera.getWorldDirection(cd);
     const cu=camera.position.x+cd.x/Math.max(0.2,cd.z)*(F.front-camera.position.z),a=pr(cu-5),b=pr(cu+5),mm=(b[1]-a[1])/(b[0]-a[0]),yy=X=>a[1]+(X-a[0])*mm;
