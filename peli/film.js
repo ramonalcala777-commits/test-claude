@@ -1,5 +1,5 @@
 /* Película: reloj propio, un fotograma cada vez */
-(()=>{const F=window.FILM={ver:6};
+(()=>{const F=window.FILM={ver:7};
 F.VT=performance.now()+1000;F.on=false;
 const rn=performance.now.bind(performance);performance.now=()=>F.on?F.VT:rn();
 F.real=rn;
@@ -121,7 +121,7 @@ P.tutores={n:144,ini(){F.nub=0.22;},f(i,q){const t=T0();F.fecha(2029,358,L(10.6,
 P.dron={n:216,f(i,q){const x=q*1.42+0.10,y=x<1?2030:2031,d=x<1?anio(2030,1,365,x):anio(2031,1,365,x-1);F.nub=undefined;const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,Math.min(d,232),L(L(10.5,9.5,w),L(16,18.5,w),x%1),F.age(y,d));const t=T0(),a=2.7-1.15*q,R=L(24,17,ss(q));F.cam([t.u+6+Math.cos(a)*R,L(9.5,6.8,ss(q)),t.v+Math.sin(a)*R],[t.u+6,1.6,t.v+2],42);F.info={y,d};}};
 P.dron.f=(f0=>function(i,q){const x=q*1.42+0.10,y=x<1?2030:2031,d=x<1?anio(2030,1,365,x):anio(2031,1,365,x-1);F.nub=undefined;const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,d,L(L(10.5,9.5,w),L(16,18.5,w),x%1),Math.round(F.age(y,d)*20)/20);const t=T0(),a=2.7-1.15*q,R=L(24,17,ss(q));F.cam([t.u+6+Math.cos(a)*R,L(9.5,6.8,ss(q)),t.v+Math.sin(a)*R],[t.u+6,1.6,t.v+2],42);F.info={y,d};})();
 P.racimo={n:72,f(i,q){F.nub=0.05;F.fecha(2031,246,18.4);const c=F.rac||[T0().u,1.6,T0().v];F.cam([c[0]-1.02+0.26*q,1.62+0.05*q,c[2]+2.80-0.42*q],[c[0]-0.73,1.655,c[2]+1.4],27);}};
-P.final={n:360,ini(){F.fog=0.28;S.expo=0.35;},fin(){F.fog=0.5;S.expo=0;},f(i,q){F.nub=0.30;F.fecha(2031,246,L(19.92,20.24,q));const t=T0(),s=dirAz(),e=s5(q*0.98+0.01),D=FARM.x1-FARM.x0;const c=[FARM.cx,FARM.cz];const p0=[t.u-13,1.6,t.v+3.2],p1=[c[0]-s[0]*330,95,c[1]-s[1]*330];const ep=Math.pow(e,2.1);F.cam([L(p0[0]+5*q,p1[0],ep),L(p0[1]+1.2*q,p1[1],Math.pow(e,1.7)),L(p0[2],p1[2],ep)],[L(t.u+30*1,c[0]+s[0]*140,e),L(2.6,6,e),L(t.v+3.2,c[1]+s[1]*140,e)],L(46,40,e));}};
+P.final={n:360,ini(){F.fog=0.30;S.expo=0.10;},fin(){F.fog=0.5;S.expo=0;},f(i,q){F.nub=0.30;F.fecha(2031,246,L(20.02,20.36,q));const t=T0(),s=dirAz(),e=s5(q*0.98+0.01),D=FARM.x1-FARM.x0;const c=[FARM.cx,FARM.cz];const p0=[t.u-13,1.6,t.v+3.2],p1=[c[0]-s[0]*330,95,c[1]-s[1]*330];const ep=Math.pow(e,2.1);F.cam([L(p0[0]+5*q,p1[0],ep),L(p0[1]+1.2*q,p1[1],Math.pow(e,1.7)),L(p0[2],p1[2],ep)],[L(t.u+30*1,c[0]+s[0]*140,e),L(2.6,6,e),L(t.v+3.2,c[1]+s[1]*140,e)],L(46,40,e));}};
 // quitar árboles, gomas y protectores (la tierra antes de plantar)
 const objs=()=>{const o=[BG.near,BG.imp,PFAR.m,PFAR.s,SHADE.mesh,RING.group];for(const c of CH.active.values())o.push(c.group);dynF.traverse(m=>{if(m.material===MAT.farLine)o.push(m);});return o.filter(Boolean);};
 F.bare=on=>{if(on){F._v=objs().map(o=>[o,o.visible]);F._v.forEach(([o])=>o.visible=false);sun.castShadow=false;}else if(F._v){F._v.forEach(([o,v])=>o.visible=v);F._v=null;sun.castShadow=true;}};
