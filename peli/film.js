@@ -70,8 +70,8 @@ FILM.vibra=()=>{const g=new THREE.Group(),K=txKit(g),{M,V,add,box,rbox,cyl,rod,t
   // pistachos que caen, golpean la tela y ruedan al centro
   const N=1500,ng=new THREE.IcosahedronGeometry(0.0125,1);ng.scale(1.35,0.95,0.95);const nm=new THREE.InstancedMesh(ng,new THREE.MeshStandardMaterial({roughness:0.75,color:0xffffff}),N);nm.castShadow=true;nm.receiveShadow=true;nm.frustumCulled=false;g.add(nm);
   const lf=new THREE.InstancedMesh(new THREE.CircleGeometry(0.036,9).scale(1.25,0.8,1),new THREE.MeshStandardMaterial({roughness:0.8,color:0xffffff,side:DS}),70);lf.frustumCulled=false;g.add(lf);
-  const rn=rng(4711),col=new THREE.Color(),nu=[];for(let i=0;i<N;i++){const a=rn()*6.283,r=0.25+0.75*Math.sqrt(rn())*1.0;nu.push({a,r,h:rn(),t:Math.pow(rn(),1.25),k:rn(),e:rn(),vx:(rn()-0.5)*0.8,vz:(rn()-0.5)*0.8});nm.setColorAt(i,col.set(['#b04a44','#a83c40','#c27a4e','#c9a06a','#9c3038'][Math.floor(rn()*5)]));}
-  const ll=[];for(let i=0;i<70;i++){ll.push({a:rn()*6.283,r:0.2+rn()*0.9,h:rn(),t:rn(),k:rn()});lf.setColorAt(i,col.set(['#2c4414','#3f5219','#5d6420'][i%3]));}
+  const rn=rng(4711),col=new THREE.Color(),nu=[];for(let i=0;i<N;i++){const a=rn()*6.283,r=0.25+0.75*Math.sqrt(rn())*1.0;nu.push({a,r,h:rn(),t:Math.pow(rn(),1.25),k:rn(),e:rn(),vx:(rn()-0.5)*0.8,vz:(rn()-0.5)*0.8});nm.setColorAt(i,col.set(['#b04a44','#a83c40','#c27a4e','#c9a06a','#9c3038'][Math.floor(rn()*5)]).convertSRGBToLinear().multiplyScalar(1.25));}
+  const ll=[];for(let i=0;i<70;i++){ll.push({a:rn()*6.283,r:0.2+rn()*0.9,h:rn(),t:rn(),k:rn()});lf.setColorAt(i,col.set(['#2c4414','#3f5219','#5d6420'][i%3]).convertSRGBToLinear());}
   const Mx=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),Sc=new THREE.Vector3(1,1,1),Pp=new THREE.Vector3(),G=9.0;
   // T = segundos desde que empieza la sacudida, D = lo que dura, W/Ht = copa
   g.userData.nuts=(T,D,W,Hb,Ht)=>{const ya=r=>pt(0.5*0,r,1,0)[1]+0.012;
