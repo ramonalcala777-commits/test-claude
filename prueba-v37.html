@@ -2521,7 +2521,8 @@ function protFar(){if(!PFAR.on){PFAR.on=true;PFAR.m.material=MAT.prot;PFAR.s.mat
   if(R>0)nearTrees(c.x,c.z,R,t=>{if(n>=PFAR.n||CH.active.has(t.ck))return;if((t.u-c.x)**2+(t.v-c.z)**2>R*R)return;_hm.makeScale(pw,1,pw).setPosition(t.u,0,t.v);PFAR.m.setMatrixAt(n,_hm);if(st){_hm.makeRotationY(t.rot).setPosition(t.u,0,t.v);PFAR.s.setMatrixAt(n,_hm);}n++;});
   PFAR.m.count=n;PFAR.s.count=st?n:0;PFAR.m.instanceMatrix.needsUpdate=true;PFAR.s.instanceMatrix.needsUpdate=true;}
 const _hm=new THREE.Matrix4();
-function protW(){const a=BQ.set&&BQ.set.adult&&BQ.data&&BQ.data.tr;return Math.max(1,((a?BQ.data.tr*BQ.set.sw:growth(lastA).trunkR)*1.12+0.014)/0.05);}
+function protW(){const a=S.year>=2031&&BQ.sir===2;if(a)sirTrunk(BQ.data); // según el año pedido, no el árbol que aún está en pantalla: si no, al cambiar de año quedaban protectores del ancho anterior
+  return Math.max(1,((a?BQ.data.tr*(BQ.set&&BQ.set.adult?BQ.set.sw:heroScale(lastA)[0]):growth(lastA).trunkR)*1.12+0.014)/0.05);}
 /* hojas del árbol más cercano de cada forma, de delante hacia atrás: lo tapado no se llega a pintar (misma imagen, casi la mitad de trabajo).
    Solo se reordena cuando la cámara se ha movido un poco respecto al árbol, y dos formas por fotograma como mucho. */
 const LSO={k:new Uint16Array(0),o:null,h:new Uint32Array(1025)};
