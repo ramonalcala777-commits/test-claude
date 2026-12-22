@@ -1543,7 +1543,7 @@ function loadOrtho(){if(!window.ORTHO)return;let n=0;const mx=renderer.capabilit
       if(m>0.004)t2=mapTexelToLinear(textureGrad(map,RR*vUv*0.61+vec2(0.31,0.77),RR*ux*0.61,RR*uy*0.61));
       vec4 texelColor=mix(t1,t2,m);vec3 t0=vec3(0.392,0.332,0.238);texelColor.rgb*=vec3(0.735,0.70,0.625);
       float gq=gz(vW,0.21,7.0);texelColor.rgb=mix(t0*(0.64+0.36*dot(texelColor.rgb,vec3(0.95))),texelColor.rgb,0.50+0.45*smoothstep(0.30,0.66,gq)); // tierra suelta y, a ratos, costra con grietas
-      {float rz=1.0-smoothstep(170.0,330.0,distance(vW,uRedC)+90.0*(gz(vW,0.012,5.0)-0.5));texelColor.rgb*=mix(vec3(1.0),vec3(1.12,0.90,0.72),rz*0.85);}
+      float rd0=distance(vW,uRedC);if(rd0<380.0){float rz=1.0-smoothstep(170.0,330.0,rd0+90.0*(gz(vW,0.012,5.0)-0.5));texelColor.rgb*=mix(vec3(1.0),vec3(1.12,0.90,0.72),rz*0.85);}
       float big=0.80+0.24*gz(vW,0.018,0.0)+0.12*gz(vW,0.11,0.0)+0.08*gz(vW,0.9,0.0);
       diffuseColor*=texelColor;diffuseColor.rgb*=big*mix(1.0,uSoilWet,0.6+0.4*gz(vW,0.05,0.0));
       vec3 hh=vec3(vW,1.0);vec2 tf=vec2(dot(hh,uAFx),dot(hh,uAFy)),fx=vec2(dot(dX,uAFx.xy),dot(dX,uAFy.xy)),fy=vec2(dot(dY,uAFx.xy),dot(dY,uAFy.xy));
@@ -2415,7 +2415,7 @@ function protoGen(seed,A,male){
   for(let L=0;L<2;L++){const W=new WoodB(),K=new CardB(L?'lo':'hi'),F=new CardB('fr'),BD=new WoodB();
     T.branches.forEach(b=>{if(b.depth>=(L?3:5))return;let pts=b.pts,rad=b.rad;const st=L?3:(b.depth>=2?2:1);if(st>1&&pts.length>3){const kp=pts.map((_,i)=>i).filter(i=>i%st===0||i===pts.length-1);pts=kp.map(i=>b.pts[i]);rad=kp.map(i=>b.rad[i]);}
       W.tube(pts,L?rad.map(r=>Math.max(r*1.12,0.0045)):rad,L?(b.depth===0?5:3):[9,6,4,3,3][Math.min(4,b.depth)],f=>barkColor(b.depth,f,T.G));});
-    const kk=L?(big?0.42:0.5):1,sk=L?(big?1.5:1.38):1;
+    const kk=L?(big?0.42:0.36):1,sk=L?(big?1.5:1.6):1;
     T.leaves.forEach((l,i)=>{const h=(hashI(seed,i*7+3)&65535)/65536;if(h>kk)return;const lc=leafColor(l,l.p.y),lm=(lc.r+lc.g+lc.b)/0.36;
       _bd.copy(l.d);_bs.crossVectors(l.n,l.d).normalize();_br.set(l.p.x/ext,(l.p.y-cy)/ry,l.p.z/ext);const r=_br.length();_bn.copy(l.n).multiplyScalar(0.55).addScaledVector(_br,0.75).normalize();if(_bn.lengthSq()<0.5)_bn.set(0,1,0);
       const ao=big?0.35+0.65*smooth(0.25,0.95,r):0.72+0.28*smooth(0.1,0.7,r),tn=clamp(0.72*lm/1.9,0.5,0.98),col=[tn*(0.9+0.1*l.w),tn,tn*0.86];
