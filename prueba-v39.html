@@ -738,7 +738,7 @@ function phen(doy,year){
         gw:doy<150?1-smooth(70,98,doy):smooth(280,320,doy),
         grassH:doy<mow?0.46+0.14*smooth(55,92,doy)+1.02*smooth(94,118,doy)*(1-0.30*smooth(165,225,doy)):(doy<300?(year===LAB_YEAR?0.3:0.42):(year===LAB_YEAR?0.3:0.42)+0.08*smooth(300,365,doy)),
         covH:doy<mow?(0.08+0.09*smooth(50,92,doy)+0.75*smooth(94,118,doy))*(1-0.25*smooth(160,215,doy)):0,
-        poppy:smooth(106,114,doy)*(1-0.35*smooth(118,126,doy)*(1-smooth(134,140,doy)))*(1-smooth(146,160,doy)),daisy:smooth(116,126,doy)*(1-smooth(146,160,doy)),till:0}),
+        poppy:smooth(106,114,doy)*(1-0.72*smooth(119,126,doy)*(1-smooth(134,140,doy)))*(1-smooth(146,160,doy)),daisy:smooth(116,126,doy)*(1-smooth(146,160,doy)),till:0}),
     mv:smooth(168,205,doy)*(1-smooth(268,300,doy)),
     soilWet:1-0.16*clamp(1-smooth(80,140,doy)+smooth(295,335,doy),0,1),
     litter:doy>=200?smooth(318,334,doy)*(1-smooth(343,358,doy)):0,
@@ -874,7 +874,7 @@ function patch(mat,o){
       f=f.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform vec4 uFrPk;uniform vec2 uFrD;').replace('#include <color_fragment>','#include <color_fragment>\n'+
       '{float fd=smoothstep(uFrD.x,uFrD.y,length(vViewPosition))*smoothstep(1.2,1.9,vFW.y);if(fd>0.0&&uFrPk.w>0.0){vec3 c=floor(vFW*vec3(5.5,6.0,5.5));float h=fract(sin(dot(c,vec3(12.9898,78.233,37.719)))*43758.5453);'+
       'float on=step(h,0.12*uFrPk.w)*fd;diffuseColor.rgb=mix(diffuseColor.rgb,uFrPk.rgb*(0.62+0.3*fract(h*31.7)),on);}}');}
-    if(o.grassTex)f=f.replace('#include <map_fragment>','#ifdef USE_MAP\n{vec2 gu=vec2(vUv.x*0.5,vUv.y);float gk=clamp(uGreen*1.25,0.0,1.0);vec4 gc;if(gk<0.004)gc=texture2D(map,gu+vec2(0.5,0.0));else if(gk>0.996)gc=texture2D(map,gu);else gc=mix(texture2D(map,gu+vec2(0.5,0.0)),texture2D(map,gu),gk);vec4 fl=vec4(0.0);'+(o.cover?'if(uPop+uDai>0.01){vec2 fx=fwidth(vUv);if(max(fx.x*10.0,fx.y*13.0)<0.9){  vec2 q=vUv*vec2(10.0,13.0)+vec2(0.0,vHs*7.0),cc=floor(q);vec3 hh=fract(sin(vec3(dot(cc,vec2(12.9898,78.233))+vHs*61.7,dot(cc,vec2(39.346,11.135))+vHs*17.3,dot(cc,vec2(73.156,52.235))+vHs*29.1))*43758.5453);  vec2 d=(fract(q)-0.5-(hh.yz-0.5)*0.36)*vec2(1.0,1.15);float r=length(d),hy=smoothstep(0.42,0.62,vUv.y)*(1.0-smoothstep(0.90,0.97,vUv.y))*step(0.10,vUv.x)*step(vUv.x,0.90);  if(hh.x<0.17*uPop*hy&&r<0.29){fl=vec4(mix(vec3(0.66,0.030,0.012),vec3(0.80,0.085,0.030),smoothstep(-0.2,0.25,d.y)),1.0);if(r<0.08)fl.rgb=vec3(0.03,0.02,0.02);}  else{q=vUv*vec2(24.0,30.0)+vHs*5.0;cc=floor(q);float h2=fract(sin(dot(cc,vec2(12.9898,78.233))+vHs*31.7)*43758.5453),r2=length(fract(q)-0.5),h3=smoothstep(0.28,0.45,vUv.y)*(1.0-smoothstep(0.72,0.86,vUv.y))*step(0.45,fract(vHs*13.7));   if(h2<0.13*uDai*h3&&r2<0.36)fl=r2<0.13?vec4(0.75,0.52,0.05,1.0):vec4(0.80,0.80,0.74,1.0);}}}':'')+'if(gc.a<0.42&&fl.a<0.5)discard;gc=mapTexelToLinear(gc);float gl0=dot(gc.rgb,vec3(0.3,0.55,0.15));gc.rgb=mix(gc.rgb,vec3(gl0)*vec3(1.05,0.98,0.80),0.30+0.60*uGW*(1.0-uGreen));gc.rgb*=mix(0.66,0.72,uGreen);gc.rgb*=1.0-0.42*uGW*(1.0-uGreen);diffuseColor*=gc;if(fl.a>0.5)diffuseColor=fl;'+(o.cover?'else diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.55,0.045,0.02),uPop*0.34*smoothstep(0.40,0.8,vUv.y)*smoothstep(0.05,0.12,max(fwidth(vUv.x),fwidth(vUv.y))));':'')+'}\n#endif');
+    if(o.grassTex)f=f.replace('#include <map_fragment>','#ifdef USE_MAP\n{vec2 gu=vec2(vUv.x*0.5,vUv.y);float gk=clamp(uGreen*1.25,0.0,1.0);vec4 gc;if(gk<0.004)gc=texture2D(map,gu+vec2(0.5,0.0));else if(gk>0.996)gc=texture2D(map,gu);else gc=mix(texture2D(map,gu+vec2(0.5,0.0)),texture2D(map,gu),gk);vec4 fl=vec4(0.0);'+(o.cover?'if(uPop+uDai>0.01){vec2 fx=fwidth(vUv);if(max(fx.x*10.0,fx.y*13.0)<0.9){  vec2 q=vUv*vec2(10.0,13.0)+vec2(0.0,vHs*7.0),cc=floor(q);vec3 hh=fract(sin(vec3(dot(cc,vec2(12.9898,78.233))+vHs*61.7,dot(cc,vec2(39.346,11.135))+vHs*17.3,dot(cc,vec2(73.156,52.235))+vHs*29.1))*43758.5453);  vec2 d=(fract(q)-0.5-(hh.yz-0.5)*0.36)*vec2(1.0,1.15);float r=length(d),hy=smoothstep(0.42,0.62,vUv.y)*(1.0-smoothstep(0.90,0.97,vUv.y))*step(0.10,vUv.x)*step(vUv.x,0.90);  if(hh.x<0.17*uPop*hy&&r<0.29){fl=vec4(mix(vec3(0.66,0.030,0.012),vec3(0.80,0.085,0.030),smoothstep(-0.2,0.25,d.y)),1.0);if(r<0.08)fl.rgb=vec3(0.03,0.02,0.02);}  else{q=vUv*vec2(24.0,30.0)+vHs*5.0;cc=floor(q);float h2=fract(sin(dot(cc,vec2(12.9898,78.233))+vHs*31.7)*43758.5453),r2=length(fract(q)-0.5),h3=smoothstep(0.28,0.45,vUv.y)*(1.0-smoothstep(0.72,0.86,vUv.y))*step(0.45,fract(vHs*13.7));   if(h2<0.13*uDai*h3&&r2<0.36)fl=r2<0.13?vec4(0.75,0.52,0.05,1.0):vec4(0.80,0.80,0.74,1.0);}}}':'')+'if(gc.a<0.42&&fl.a<0.5)discard;gc=mapTexelToLinear(gc);float gl0=dot(gc.rgb,vec3(0.3,0.55,0.15));gc.rgb=mix(gc.rgb,vec3(gl0)*vec3(1.05,0.98,0.80),0.30+0.60*uGW*(1.0-uGreen));gc.rgb*=mix(0.66,0.72,uGreen);gc.rgb*=mix(vec3(1.0),vec3(0.52,0.42,0.30),uGW*(1.0-uGreen));diffuseColor*=gc;if(fl.a>0.5)diffuseColor=fl;'+(o.cover?'else diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.55,0.045,0.02),uPop*0.34*smoothstep(0.40,0.8,vUv.y)*smoothstep(0.05,0.12,max(fwidth(vUv.x),fwidth(vUv.y))));':'')+'}\n#endif');
     if(o.cover&&o.grassTex){v=v.replace('void main() {','varying float vHs;\nvoid main() {\nvHs=0.5;\n#ifdef USE_INSTANCING\nvHs=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);\n#endif\n');f='varying float vHs;\n'+f;}
     sh.uniforms.uFade=FADE1;f=f.replace('void main() {','uniform float uFade;\nvoid main() {\nif(uFade<0.999){float fh=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));if(fh>uFade)discard;}');
     sh.vertexShader=v;sh.fragmentShader=f;
@@ -1338,7 +1338,7 @@ const vertLit=sh=>{let f=sh.fragmentShader,v=sh.vertexShader;const sn=f.includes
    vec3 vd=normalize(vViewPosition),hv=normalize(vd+Ld);float nv=max(dot(N,vd),0.0),vh=max(dot(vd,hv),0.0),Fr=(0.04+0.96*exp2((-5.55473*vh-6.98316)*vh))*0.5/max(cN+nv,0.01);
    ${sn?'{float sn=uSnow*smoothstep(0.15,0.75,dot(N,upV)),we=1.0-0.28*uWetR*(1.0-sn);kk=(1.0-sn)*we;bb=vec3(0.9,0.92,0.95)*(sn*we);}':''}
    ${fr?'if(uFrost>0.001){float fk=uFrost*(0.25+0.6*abs(dot(N,upV)));kk*=1.0-fk;bb=mix(bb,vec3(0.86,0.9,0.96),fk);}':''}
-   vLD=vec4(directionalLights[0].color*cN,kk);vLI=vec4(ambientLightColor+mix(hemisphereLights[0].groundColor,hemisphereLights[0].skyColor,0.5*dot(N,hemisphereLights[0].direction)+0.5),cN*Fr);vLB=bb;}`);};
+   vec3 sC=directionalLights[0].color;float bT=max(-dot(N,Ld),0.0);vLD=vec4(sC*(cN+0.42*bT),kk);vLI=vec4(sC*vec3(0.105,0.078,0.046)+ambientLightColor+mix(hemisphereLights[0].groundColor,hemisphereLights[0].skyColor,0.5*dot(N,hemisphereLights[0].direction)+0.5),cN*Fr);vLB=bb;}`);};
 const cheapLit=(mat,o)=>{o=o||{};const ob=mat.onBeforeCompile,key=(mat.hasOwnProperty('customProgramCacheKey')?mat.customProgramCacheKey():'m'+mat.uuid)+'|cl'+(o.sh?1:0)+(o.wet?1:0)+(o.v?1:0);
   mat.onBeforeCompile=(sh,r)=>{if(ob)ob.call(mat,sh,r);const std=THREE.ShaderChunk.lights_fragment_begin;
     const L=`
@@ -1519,7 +1519,7 @@ function loadOrtho(){if(!window.ORTHO)return;let n=0;const mx=renderer.capabilit
   const md=mx.getImageData(0,0,MS,MS).data;
   MASK={canvas:mc,x0,z0,x1,z1,sx,sz,at:(x,z)=>{const X=Math.floor((x-x0)*sx),Y=Math.floor((z-z0)*sz);if(X<0||Y<0||X>=MS||Y>=MS)return [0,0];const o=(Y*MS+X)*4;return [md[o]/255,md[o+1]/255];}};
   const mt=new THREE.CanvasTexture(mc);mt.anisotropy=4;
-  MAT.ground=new THREE.MeshStandardMaterial({map:soil.map,bumpMap:soil.bump,bumpScale:0.0085,roughness:1,metalness:0});
+  MAT.ground=new THREE.MeshStandardMaterial({map:soil.map,bumpMap:soil.bump,bumpScale:0.0055,roughness:1,metalness:0});
   soil.map.repeat.set(16000/4,16000/4);soil.bump.repeat.copy(soil.map.repeat);
   MAT.ground.onBeforeCompile=sh=>{
     sh.uniforms.uCan=CANU;sh.uniforms.uTill=U.uTill;sh.uniforms.uPop=U.uPop;{const p=toPlan(-780,427.3),q=fromPlan(p[0]-130,p[1]+150);sh.uniforms.uRedC={value:new THREE.Vector2(q[0],q[1])};}sh.uniforms.uFrost=U.uFrost;sh.uniforms.uSoilWet=U.uSoilWet;sh.uniforms.uGreen=U.uGreen;sh.uniforms.uGW=U.uGW;sh.uniforms.uAir=AIRU;sh.uniforms.uNz=NZ;sh.uniforms.uMask={value:mt};for(const k in ORU)sh.uniforms[k]=ORU[k];sh.uniforms.uXR=XRU;sh.uniforms.uMB={value:new THREE.Vector4(x0,z0,x1-x0,z1-z0)};
@@ -1569,14 +1569,14 @@ function loadOrtho(){if(!window.ORTHO)return;let n=0;const mx=renderer.capabilit
       if(pp>0.002&&fw>0.30){float far=smoothstep(0.30,0.80,fw)*pp*(1.0-uTill);float rt=(vW.y-0.009115*vW.x)/6.494*6.28318-0.76;float amp=exp(-2.0*pow(3.14159*fw/6.494,2.0));
         // franja de hierba de la calle vista de lejos: mismo color que de cerca, y manchas de terreno de la foto aérea
         float on=0.5+0.5*cos(rt)*amp;vec3 sC=stripC(vW,0.75);float cv=mix(0.56,smoothstep(0.12,0.88,on),amp);
-        vec3 fc=mix(diffuseColor.rgb,mix(sC,vec3(0.42,0.075,0.040),uPop*0.30),cv*0.86);fc*=mix(1.0,0.80,(1.0-on)*(1.0-uGreen*0.5)*0.75); // línea de árboles, matas y goma
+        vec3 fc=mix(diffuseColor.rgb,mix(sC,vec3(0.42,0.075,0.040),uPop*0.17),cv*0.86);fc*=mix(1.0,0.80,(1.0-on)*(1.0-uGreen*0.5)*0.75); // línea de árboles, matas y goma
         if(uOrOn>0.5){vec3 cL=sRGBToLinear(textureGrad(uOrF,tf,fx*22.6,fy*22.6)).rgb;float lL=dot(cL,vec3(0.333))/0.245;fc*=clamp(mix(1.0,lL,0.55),0.70,1.35);}
         fc*=0.86+0.28*gz(vW,0.021,3.0);diffuseColor.rgb=mix(diffuseColor.rgb,fc,far);
         }
       if(uAir>0.002&&parcel>0.002){float ph=fract(((vW.y-0.009115*vW.x)/6.494*6.28318-0.76)/6.28318+0.5)-0.5,row=floor(((vW.y-0.009115*vW.x)/6.494*6.28318-0.76)/6.28318);
         float dl=(0.5-abs(ph))*6.494,sd=sign(ph),ll=1.0-smoothstep(0.35,1.3,fw); // distancia a la línea de árboles
         float b1=gz(vW,0.028,5.0),b2=gz(vW,0.10,9.0),b3=gz(vW,0.45,2.0),nr=gz(vec2(vW.x*0.55+row*17.3,row*7.7+vW.y*0.2),1.0,0.0),nm=gz(vec2(vW.x*1.9+row*31.7,vW.y*1.9),1.0,0.0);
-        vec3 ol=mix(vec3(0.232,0.212,0.130),vec3(0.200,0.190,0.118),b2)*(0.86+0.28*b3);ol=mix(ol,vec3(0.135,0.180,0.060),uGreen*(0.35+0.45*b2));ol=mix(ol,vec3(0.40,0.075,0.040),uPop*(0.18+0.34*b3)*(1.0-0.7*smoothstep(1.0,4.0,fw))); // calle con restos de hierba
+        vec3 ol=mix(vec3(0.232,0.212,0.130),vec3(0.200,0.190,0.118),b2)*(0.86+0.28*b3);ol=mix(ol,vec3(0.135,0.180,0.060),uGreen*(0.35+0.45*b2));ol=mix(ol,vec3(0.40,0.075,0.040),uPop*(0.06+0.26*b3)*(1.0-0.7*smoothstep(1.0,4.0,fw))); // calle con restos de hierba
         vec3 so=vec3(0.330,0.288,0.186)*(0.90+0.2*b3);                                                        // tierra
         float w1=0.72+0.35*nr,ln=(1.0-smoothstep(0.0,0.30,abs(dl-w1-0.38)))*(0.35+0.75*smoothstep(0.30,0.62,nr)); // línea clara a cada lado de la fila
         vec3 a0=mix(ol,so,clamp(ln*0.85,0.0,1.0)*planted);
@@ -2932,8 +2932,8 @@ function displayCol(c,expo){const e=expo/0.6,r0=c.r*e,g0=c.g*e,b0=c.b*e;
   return new THREE.Color(o[0],o[1],o[2]);}
 let FOGD=0.0042;const SUNDIR=new THREE.Vector3(0,1,0),SF=new THREE.Vector3();let SUNV=new THREE.Vector3(),ST=sunTimes(271),stDoy=271;
 // helada: mañanas despejadas de invierno y, más flojas, las de principios de abril (helada tardía sobre la flor)
-function frostUpd(){const d=S.doy,h=S.hour;const win=d>=300?smooth(300,335,d):1-smooth(40,78,d),late=smooth(88,95,d)*(1-smooth(104,112,d))*0.75;
-  const morn=h<12?1-smooth(8.6,11.2,h):smooth(18.5,22.5,h),clear=1-smooth(0.3,0.75,S.clouds),wet=(typeof wxOn==='function'&&wxOn()&&S.wx!=='clear')?0.3:1;
+function frostUpd(){const d=S.doy,h=S.hour;const win=d>=300?smooth(318,345,d):1-smooth(40,78,d),late=smooth(88,95,d)*(1-smooth(104,112,d))*0.75;
+  const morn=h<12?1-smooth(8.3,10.1,h):smooth(18.5,22.5,h),clear=1-smooth(0.3,0.75,S.clouds),wet=(typeof wxOn==='function'&&wxOn()&&S.wx!=='clear')?0.3:1;
   U.uFrost.value=Math.max(win,late)*morn*clear*wet*(VM?0.8:1);}
 function applyTime(){frostUpd();
   if(stDoy!==S.doy){ST=sunTimes(S.doy);stDoy=S.doy;}
