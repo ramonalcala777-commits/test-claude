@@ -1382,7 +1382,8 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,24),new THREE.ShaderMat
   vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p.xyww;}`,
   fragmentShader:`uniform vec3 uZen,uHor,uSunDir,uSunCol,uBolt;uniform float uWarm,uNight,uCloud,uStorm,uShaft,uFlash,uTime;uniform sampler2D tCld,uNz;varying vec3 vDir;
   float sn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return textureLod(uNz,(i+f+0.5)/256.0,0.0).r;}
-  float sf(vec2 p){return 0.5*sn(p)+0.25*sn(p*2.1+3.7)+0.15*sn(p*4.3+9.1)+0.10*sn(p*8.7+1.3);}
+  float sq(vec2 p){return texture2D(uNz,(p+0.5)/256.0).r;}float s2(vec2 p){return 0.66*sn(p)+0.34*sq(p*2.1+3.7);}
+  float sf(vec2 p){return 0.5*sn(p)+0.25*sn(p*2.1+3.7)+0.15*sq(p*4.3+9.1)+0.10*sq(p*8.7+1.3);}
   float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   void main(){vec3 d=normalize(vDir);float y=max(d.y,0.0);
     vec3 col=mix(uHor,uZen,pow(y,0.42));col=mix(col,uHor*1.04,0.55*exp(-y*18.0));
@@ -1396,14 +1397,14 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,24),new THREE.ShaderMat
     if(uNight>0.5&&d.y>0.02){vec2 sp=floor(d.xz/(d.y+0.3)*260.0);float st=step(0.9975,h2(sp));col+=vec3(st)*(uNight-0.5)*1.6*smoothstep(0.02,0.25,d.y)*(1.0-uCloud);}
     if(d.y>0.0){float az=atan(d.z,d.x)/6.2831853+0.5;vec4 c=texture2D(tCld,vec2(az,sqrt(y)));vec3 cc=c.rgb*c.rgb*2.0;cc=mix(cc,uHor*1.05,0.55*exp(-y*9.0));col=mix(col,cc,c.a*0.96);col*=mix(0.915,1.0,smoothstep(0.0,0.07,d.y));}
     if(uStorm>0.002&&d.y>-0.02){
-      vec2 q=d.xz/(y+0.20)*1.15+vec2(uTime*0.020,uTime*0.007);vec2 w=vec2(sf(q*0.8+5.0),sf(q*0.8+17.0))-0.5;float b=sf(q*0.9+w*1.3),e=sf(q*2.6+w*2.2+uTime*0.01),m=sf(q*6.0+w*2.0);
+      vec2 q=d.xz/(y+0.20)*1.15+vec2(uTime*0.020,uTime*0.007);vec2 w=vec2(sn(q*0.9+5.0),sn(q*0.9+17.0))-0.5;float b=sf(q*0.9+w*1.3),e=s2(q*2.6+w*2.2+uTime*0.01),m=sq(q*6.0+w*2.0);
       float bulge=clamp(b*0.62+e*0.28+m*0.12,0.0,1.0),rim=smoothstep(0.42,0.66,bulge);
       float L=dot(uHor,vec3(0.3,0.55,0.15));vec3 dk=vec3(0.100,0.120,0.128)*(0.35+1.5*L),md=vec3(0.235,0.275,0.275)*(0.35+1.35*L),gl=vec3(0.50,0.60,0.53)*(0.30+1.25*L);
-      vec3 st=mix(dk,md,rim);float edge=0.060+0.050*(sf(vec2(atan(d.z,d.x)*2.2,3.0)+uTime*0.01)-0.5)*2.0;
+      vec3 st=mix(dk,md,rim);float edge=0.060+0.050*(sn(vec2(atan(d.z,d.x)*2.2,3.0)+uTime*0.01)-0.5)*2.0;
       st=mix(gl,st,smoothstep(edge*0.25,edge+0.13,y));                       // claridad verdosa por debajo de la nube
-      float az=atan(d.z,d.x);float sh2=sf(vec2(az*7.0+y*2.5+uTime*0.035,1.0))*0.6+sf(vec2(az*21.0+y*6.0-uTime*0.05,7.0))*0.4;
+      float az=atan(d.z,d.x);float sh2=y<0.35?sn(vec2(az*7.0+y*2.5+uTime*0.035,1.0))*0.6+s2(vec2(az*21.0+y*6.0-uTime*0.05,7.0))*0.4:0.0;
       st=mix(st,mix(md*1.25,gl*0.86,0.5),uShaft*smoothstep(0.46,0.68,sh2)*smoothstep(0.34,0.03,y)*0.75); // cortinas de granizo colgando
-      float fl=uFlash*(0.35+0.9*exp(-pow(abs(sin((az-uBolt.x)*0.5))*3.2,2.0)));st+=vec3(0.75,0.80,1.0)*fl*(0.25+0.9*rim)*0.55;
+      st*=mix(1.0,0.10,uNight);float fl=uFlash*(0.35+0.9*exp(-pow(abs(sin((az-uBolt.x)*0.5))*3.2,2.0)));st+=vec3(0.75,0.80,1.0)*fl*(0.25+0.9*rim)*0.55;
       if(uBolt.z>0.5&&uFlash>0.12&&y<0.42){float s0=uBolt.y,x=(az-uBolt.x);x=mod(x+3.14159,6.28318)-3.14159;float p=0.0,a=0.16,fr=9.0;for(int i=0;i<4;i++){p+=(sn(vec2(y*fr+s0,s0+float(i)*7.0))-0.5)*a;a*=0.5;fr*=2.4;}
         float dd=abs(x-p),br=abs(x-p*1.7-0.10*(0.30-y)*step(y,0.24));float bo=0.0016/(dd+0.0012)+0.0006/(br+0.0014)*step(y,0.24);st+=vec3(0.85,0.88,1.0)*min(bo,3.5)*uFlash*smoothstep(0.42,0.30,y);}
       st=mix(uHor*0.93,st,smoothstep(0.0,0.055,y));col=mix(col,st,uStorm*step(0.0,d.y));}
@@ -1431,7 +1432,7 @@ MAT.straw.onBeforeCompile=sh=>{sh.uniforms.uGreen=U.uGreen;sh.uniforms.uGW=U.uGW
           float d=length(f)/r;float a=smoothstep(1.0,0.82,d);vec3 ic=mix(vec3(0.60,0.655,0.70),vec3(0.90,0.905,0.90),smoothstep(0.95,0.25,d+0.25*(f.x+f.y)/r));o=mix(o,ic,a*k);}return o;}
       vec3 hgGround(vec3 c,vec2 w,float fw,float mul){float pt=gz(w,0.9,31.0)*0.5+gz(w,3.1,7.0)*0.3+gz(w,0.21,3.0)*0.2;float cov=clamp(uHg*mul*(0.10+1.55*smoothstep(0.24,0.74,pt)),0.0,0.94);
         float k=1.0-smoothstep(0.014,0.050,fw);float gr=gz(w,17.0,5.0)*0.6+gz(w,41.0,9.0)*0.4;gr=mix(0.5,gr,1.0-smoothstep(0.03,0.16,fw));vec3 av=mix(c*(1.0-0.30*cov),vec3(0.76,0.765,0.745),clamp(cov*(0.66+1.1*(gr-0.5)),0.0,0.9));if(k<0.002)return av;
-        vec3 n=c*(1.0-0.10*cov);n=hgStone(n,mat2(0.8,0.6,-0.6,0.8)*w+7.3,0.017,cov*0.95,1.0);n=hgStone(n,w,0.026,cov*0.85,1.0);n=hgStone(n,mat2(0.6,0.8,-0.8,0.6)*w+3.1,0.043,cov*cov*0.42,1.0);return mix(av,n,k);}
+        vec3 n=c*(1.0-0.10*cov);if(fw<0.018)n=hgStone(n,mat2(0.8,0.6,-0.6,0.8)*w+7.3,0.017,cov*0.95,1.0-smoothstep(0.008,0.018,fw));n=hgStone(n,w,0.026,cov*0.85,1.0);n=hgStone(n,mat2(0.6,0.8,-0.8,0.6)*w+3.1,0.043,cov*cov*0.42,1.0);return mix(av,n,k);}
       vec3 stripC(vec2 w,float l){float g1=gz(w,0.33,11.0),g2=gz(w,1.7,4.0),g3=gz(w,0.045,0.0);
         vec3 dry=mix(vec3(0.268,0.214,0.112),vec3(0.158,0.136,0.100),uGW)*(0.42+0.78*l);
         vec3 grn=mix(vec3(0.088,0.103,0.050),vec3(0.082,0.138,0.036),uGreen)*(0.45+0.75*l);
@@ -1556,7 +1557,7 @@ function loadOrtho(){if(!window.ORTHO)return;let n=0;const mx=renderer.capabilit
           float d=length(f)/r;float a=smoothstep(1.0,0.82,d);vec3 ic=mix(vec3(0.60,0.655,0.70),vec3(0.90,0.905,0.90),smoothstep(0.95,0.25,d+0.25*(f.x+f.y)/r));o=mix(o,ic,a*k);}return o;}
       vec3 hgGround(vec3 c,vec2 w,float fw,float mul){float pt=gz(w,0.9,31.0)*0.5+gz(w,3.1,7.0)*0.3+gz(w,0.21,3.0)*0.2;float cov=clamp(uHg*mul*(0.10+1.55*smoothstep(0.24,0.74,pt)),0.0,0.94);
         float k=1.0-smoothstep(0.014,0.050,fw);float gr=gz(w,17.0,5.0)*0.6+gz(w,41.0,9.0)*0.4;gr=mix(0.5,gr,1.0-smoothstep(0.03,0.16,fw));vec3 av=mix(c*(1.0-0.30*cov),vec3(0.76,0.765,0.745),clamp(cov*(0.66+1.1*(gr-0.5)),0.0,0.9));if(k<0.002)return av;
-        vec3 n=c*(1.0-0.10*cov);n=hgStone(n,mat2(0.8,0.6,-0.6,0.8)*w+7.3,0.017,cov*0.95,1.0);n=hgStone(n,w,0.026,cov*0.85,1.0);n=hgStone(n,mat2(0.6,0.8,-0.8,0.6)*w+3.1,0.043,cov*cov*0.42,1.0);return mix(av,n,k);}
+        vec3 n=c*(1.0-0.10*cov);if(fw<0.018)n=hgStone(n,mat2(0.8,0.6,-0.6,0.8)*w+7.3,0.017,cov*0.95,1.0-smoothstep(0.008,0.018,fw));n=hgStone(n,w,0.026,cov*0.85,1.0);n=hgStone(n,mat2(0.6,0.8,-0.8,0.6)*w+3.1,0.043,cov*cov*0.42,1.0);return mix(av,n,k);}
       vec3 stripC(vec2 w,float l){float g1=gz(w,0.33,11.0),g2=gz(w,1.7,4.0),g3=gz(w,0.045,0.0);
         vec3 dry=mix(vec3(0.268,0.214,0.112),vec3(0.158,0.136,0.100),uGW)*(0.42+0.78*l);
         vec3 grn=mix(vec3(0.088,0.103,0.050),vec3(0.082,0.138,0.036),uGreen)*(0.45+0.75*l);
@@ -3703,7 +3704,7 @@ function hgInst(base,n,seed){const g=new THREE.InstancedBufferGeometry();g.index
   g.setAttribute('aS',new THREE.InstancedBufferAttribute(a,4));g.setAttribute('aId',new THREE.InstancedBufferAttribute(id,1));g.instanceCount=n;return g;}
 function hgBuild(){
   if(HG.g){world.remove(HG.g);HG.g.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose();}});}
-  HG.built=S.quality;const q={baja:0.45,media:0.8,alta:1.2}[S.quality]||0.8,G=HG.g=new THREE.Group(),quad=new THREE.PlaneGeometry(1,1);
+  HG.built=S.quality;const q={baja:0.45,media:0.65,alta:1.2}[S.quality]||0.8,G=HG.g=new THREE.Group(),quad=new THREE.PlaneGeometry(1,1);
   const put=(geo,mat,ro)=>{const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=ro;G.add(m);return m;};
   // 1 · piedras cayendo (con su estela) y lluvia fina entre ellas
   put(hgInst(quad,Math.round(8200*q),11),hgMat(`varying float vA,vK;varying vec2 vQ;
@@ -3760,15 +3761,15 @@ void main(){float st=step(0.42,aS.w);vec4 tr=pick(aS.x);float an=aS.y*6.2831853+
   #include <encodings_fragment>
 }`,{side:THREE.DoubleSide,depthWrite:true}),4);
   // 4 · cortinas de granizo a media distancia
-  [[30,0.9],[62,0.55]].forEach(([R,sc],i)=>{const cg=new THREE.CylinderGeometry(R,R,34,48,1,true);cg.translate(0,16,0);const ig=new THREE.BufferGeometry();ig.index=cg.index;ig.setAttribute('position',cg.attributes.position);ig.setAttribute('uv',cg.attributes.uv);
+  (S.quality==='alta'?[[30,0.9],[62,0.55]]:[[38,0.8]]).forEach(([R,sc],i)=>{const cg=new THREE.CylinderGeometry(R,R,34,48,1,true);cg.translate(0,16,0);const ig=new THREE.BufferGeometry();ig.index=cg.index;ig.setAttribute('position',cg.attributes.position);ig.setAttribute('uv',cg.attributes.uv);
     const m=new THREE.ShaderMaterial({uniforms:Object.assign({uSc:{value:sc},uR:{value:R}},HG.u),transparent:true,depthWrite:false,side:THREE.BackSide,
       vertexShader:'uniform vec3 uCam;varying vec2 vQ;varying float vY;void main(){vec3 p=position+vec3(uCam.x,0.0,uCam.z);vQ=uv;vY=p.y;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0);}',
       fragmentShader:`uniform float uT,uDens,uSc,uR;uniform vec2 uW;uniform vec3 uLum,uFogC;varying vec2 vQ;varying float vY;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float layer(vec2 p,float sp){float sl=0.05*uW.x;p.x+=p.y*sl;float c=floor(p.x),r=h(vec2(c,sp));float y=p.y*(0.32+0.2*r)+uT*sp*(0.8+0.4*r)+r*17.0;float k=floor(y),f=fract(y);float o=step(h(vec2(c,k)),0.55);return o*smoothstep(0.5,0.12,abs(fract(p.x)-0.5))*smoothstep(0.0,0.05,f)*(1.0-smoothstep(0.10,0.55,f));}
-void main(){float x=vQ.x*uR*6.2831853*uSc;float st=layer(vec2(x*5.0,vY),5.2)+0.8*layer(vec2(x*8.3+31.0,vY*1.3),6.1);
-  float ang=vQ.x*6.2831853;vec2 q=vec2(cos(ang),sin(ang))*2.6;float veil=smoothstep(0.30,0.85,n(q+uT*0.10)*0.65+n(q*2.7-uT*0.17)*0.35);
+void main(){float x=vQ.x*uR*6.2831853*uSc;float st=layer(vec2(x*6.0,vY),5.2)*1.5;
+  float ang=vQ.x*6.2831853;vec2 q=vec2(cos(ang),sin(ang))*2.6;float veil=smoothstep(0.30,0.85,n(q*1.6+uT*0.10));
   float a=uDens*(st*0.20*(0.5+veil)+veil*0.13)*smoothstep(33.0,20.0,vY)*smoothstep(-0.5,1.5,vY);if(a<0.004)discard;
   gl_FragColor=vec4(mix(uFogC,uLum*1.15,0.45),a);
   #include <tonemapping_fragment>
@@ -3804,7 +3805,7 @@ function hgTick(dt){
   const u=HG.u;u.uT.value=t%4000;u.uDens.value=HG.dens;u.uBig.value=I;u.uAcc.value=HG.acc;u.uDmg.value=HG.dmg;u.uCam.value.copy(camera.position);u.uPx.value=2*Math.tan(camera.fov*DEG/2)/(renderer.domElement.height||1);
   u.uTop.value=Math.max(18,camera.position.y+9);const w=S.wind*0.55+3.2*gu*I;u.uW.value.set(w,w*0.28);
   // luz que reciben las piedras: cielo + sol + relámpago
-  u.uLum.value.copy(hemi.color).multiplyScalar(hemi.intensity*0.95).add(_hgC.copy(sun.color).multiplyScalar(sun.intensity*0.30));u.uFogC.value.copy(skyU.uHor.value).multiplyScalar(0.95);
+  u.uLum.value.copy(hemi.color).multiplyScalar(hemi.intensity*(0.95+0.9*skyU.uNight.value)).add(_hgC.copy(sun.color).multiplyScalar(sun.intensity*0.30));u.uFogC.value.copy(skyU.uHor.value).multiplyScalar(0.95);
   if(performance.now()-HG.upd>400){HG.upd=performance.now();hgTrees();}
   // relámpagos dentro de la nube
   if(on&&I>0.35&&HG.sky>0.8){HG.next-=dt;if(HG.next<=0){WX.flash=0.45+0.45*Math.random();HG.next=(6+Math.random()*11)*(1.5-0.8*I);HG.boom=true;skyU.uBolt.value.set(Math.random()*6.2832-3.1416,Math.random()*90,I>0.6&&Math.random()<0.6?1:0);if(Math.random()<0.45)HG.next=0.16;}}
