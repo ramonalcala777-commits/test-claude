@@ -1,5 +1,5 @@
 /* Película: reloj propio, un fotograma cada vez */
-(()=>{const F=window.FILM={};
+(()=>{const F=window.FILM={ver:5};
 F.VT=performance.now()+1000;F.on=false;
 const rn=performance.now.bind(performance);performance.now=()=>F.on?F.VT:rn();
 F.real=rn;
@@ -22,7 +22,7 @@ F.shoot=()=>{F.settle();BQ.shDirty=true;SHT.cool=0;F.step(0);};
 // edad del árbol mandada desde la película
 const aq0=aqNow;F.A=null;aqNow=()=>F.A===null?aq0():quantA(F.A);
 // nubes con su propio reloj
-labToday=()=>null;
+labToday=()=>null;CH.limit=1;
 F.sky={value:U.uTime.value};const own=o=>{o.traverse&&o.traverse(m=>{const M=m.material;if(M&&M.uniforms&&M.uniforms.uTime&&!M.uniforms.uWind)M.uniforms.uTime=F.sky;});};own(sky);own(CLD.sc);
 const st0=F.step;F.cl=1;F.step=dt=>{const d=dt===undefined?1/30:dt;F.sky.value+=d*F.cl;CLD.key='';BQ.shDirty=true;SHT.cool=0;st0(d);};
 F.shoot=()=>{F.settle();F.step(0);};
@@ -118,7 +118,7 @@ P.arbol29=arbol([[2028,255,365],[2029,1,365]],144);
 P.tutores={n:144,ini(){F.nub=0.22;},f(i,q){const t=T0();F.fecha(2029,358,L(10.6,11.4,q));F.cam([t.u-4.6+3.6*q,1.05+0.25*q,t.v+1.75],[t.u+3.5+3.6*q,1.25+0.35*q,t.v-0.1],40);
   F.lift=(u)=>{const x=q*3.0-0.45-Math.max(0,(u-t.u+6))*0.052;return x<=0?0:x;};}};
 P.dron={n:216,f(i,q){const x=q*1.42+0.10,y=x<1?2030:2031,d=x<1?anio(2030,1,365,x):anio(2031,1,365,x-1);F.nub=undefined;const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,Math.min(d,232),L(L(10.5,9.5,w),L(16,18.5,w),x%1),F.age(y,d));const t=T0(),a=2.7-1.15*q,R=L(24,17,ss(q));F.cam([t.u+6+Math.cos(a)*R,L(9.5,6.8,ss(q)),t.v+Math.sin(a)*R],[t.u+6,1.6,t.v+2],42);F.info={y,d};}};
-P.dron.f=(f0=>function(i,q){const x=q*1.42+0.10,y=x<1?2030:2031,d=x<1?anio(2030,1,365,x):anio(2031,1,365,x-1);F.nub=undefined;const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,d,L(L(10.5,9.5,w),L(16,18.5,w),x%1),F.age(y,d));const t=T0(),a=2.7-1.15*q,R=L(24,17,ss(q));F.cam([t.u+6+Math.cos(a)*R,L(9.5,6.8,ss(q)),t.v+Math.sin(a)*R],[t.u+6,1.6,t.v+2],42);F.info={y,d};})();
+P.dron.f=(f0=>function(i,q){const x=q*1.42+0.10,y=x<1?2030:2031,d=x<1?anio(2030,1,365,x):anio(2031,1,365,x-1);F.nub=undefined;const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,d,L(L(10.5,9.5,w),L(16,18.5,w),x%1),Math.round(F.age(y,d)*20)/20);const t=T0(),a=2.7-1.15*q,R=L(24,17,ss(q));F.cam([t.u+6+Math.cos(a)*R,L(9.5,6.8,ss(q)),t.v+Math.sin(a)*R],[t.u+6,1.6,t.v+2],42);F.info={y,d};})();
 P.racimo={n:72,f(i,q){F.nub=0.05;F.fecha(2031,246,18.4);const c=F.rac||[T0().u,1.6,T0().v];F.cam([c[0]-1.02+0.26*q,1.62+0.05*q,c[2]+2.80-0.42*q],[c[0]-0.73,1.655,c[2]+1.4],27);}};
 P.final={n:360,ini(){F.fog=0.28;S.expo=0.35;},fin(){F.fog=0.5;S.expo=0;},f(i,q){F.nub=0.30;F.fecha(2031,246,L(19.92,20.24,q));const t=T0(),s=dirAz(),e=s5(q*0.98+0.01),D=FARM.x1-FARM.x0;const c=[FARM.cx,FARM.cz];const p0=[t.u-13,1.6,t.v+3.2],p1=[c[0]-s[0]*330,95,c[1]-s[1]*330];const ep=Math.pow(e,2.1);F.cam([L(p0[0]+5*q,p1[0],ep),L(p0[1]+1.2*q,p1[1],Math.pow(e,1.7)),L(p0[2],p1[2],ep)],[L(t.u+30*1,c[0]+s[0]*140,e),L(2.6,6,e),L(t.v+3.2,c[1]+s[1]*140,e)],L(46,40,e));}};
 // quitar árboles, gomas y protectores (la tierra antes de plantar)
