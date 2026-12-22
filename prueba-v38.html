@@ -231,7 +231,7 @@ body.vmode #miniWrap{display:none}
     <h3>Ratón</h3><ul><li><b>Arrastrar</b> con el botón izquierdo: girar alrededor del punto que miras</li><li><b>Botón derecho</b> o <b>Mayús + arrastrar</b>: desplazarse sobre el suelo</li><li><b>Rueda</b>: acercar o alejar hacia donde apunta el ratón</li><li><b>Doble clic</b>: volar a ese punto</li><li><b>Clic en un árbol</b>: su ficha</li><li><b>Brújula</b>: mirar al norte</li><li><b>Paseo</b>: andar a la altura de los ojos; arrastrar para mirar</li></ul>
     <h3>Teclado</h3><ul><li><b>W A S D</b> o <b>flechas</b>: andar</li><li><b>Q / E</b>: girar a izquierda / derecha</li><li><b>R / F</b>: subir / bajar</li><li><b>Mayús</b>: más rápido</li><li><b>?</b>: esta ayuda</li></ul>
     <h3>Móvil</h3><ul><li><b>Un dedo</b>: girar alrededor del punto que miras</li><li><b>Dos dedos</b>: moverlos juntos para desplazarse; abrirlos o cerrarlos para acercar o alejar hacia ese punto</li><li><b>Doble toque</b>: volar a ese punto</li><li><b>Toque en un árbol</b>: su ficha</li><li><b>Brújula</b>: mirar al norte</li><li><b>Paseo</b>: el joystick para andar y un dedo para mirar</li></ul>
-    <h3>Vídeo del año</h3><ul><li><b>Toca la pantalla</b> para ver la barra: pausa, 10 s atrás o adelante, avance y salir</li><li><b>Enter</b>: pausa / seguir</li><li><b>→ / ←</b>: 10 s adelante / atrás</li><li><b>Esc</b>: salir</li></ul><p class="ver">Versión v38 (prueba) · 22 dic 2026</p></div>
+    <h3>Vídeo del año</h3><ul><li><b>Toca la pantalla</b> para ver la barra: pausa, 10 s atrás o adelante, avance y salir</li><li><b>Enter</b>: pausa / seguir</li><li><b>→ / ←</b>: 10 s adelante / atrás</li><li><b>Esc</b>: salir</li></ul><p class="ver">Versión v38 · 22 dic 2026</p></div>
   <button class="btn" id="toggle" type="button" aria-expanded="true" aria-controls="panel">Ocultar ajustes</button>
 
   <aside id="panel" aria-label="Ajustes de la escena">
@@ -316,7 +316,7 @@ body.vmode #miniWrap{display:none}
       <div class="sl"><span>Campo visión</span><input type="range" id="fov" min="30" max="80" step="1" value="55" aria-label="Campo de visión"><output id="fovOut">55°</output></div>
       <p class="note">Si va a tirones en el móvil, baja la calidad.</p>
     </section>
-    <p class="ver">Versión v38 (prueba) · 22 dic 2026</p>
+    <p class="ver">Versión v38 · 22 dic 2026</p>
   </aside>
 
   <div id="miniWrap"><canvas id="mini" aria-label="Minimapa de la finca: toca para ir a ese punto"></canvas></div>
@@ -5596,7 +5596,7 @@ function prbCheck(){const e=[],P=BQ.set;if(!P)return ['Sin árboles cargados'];
   ALL.forEach(t=>{let m=1e9;nearTrees(t.u,t.v,3.2,o=>{if(o!==t)m=Math.min(m,Math.hypot(o.u-t.u,o.v-t.v));});if(m<3)near++;});if(near)e.push(near+' árboles a menos de 3 m de otro');
   const pt=IMP.a1.array;let hid=0;for(let i=0;i<ALL.length;i++)if(pt[i*4+3]>0.5)hid++;if(hid>(XR.on?1:0))e.push(hid+' árboles escondidos');if(BG.imp.geometry.instanceCount!==ALL.length)e.push('Faltan árboles lejanos');
   const gl=renderer.getContext(),er=gl.getError();if(er)e.push('Aviso de la gráfica: '+er);return e;}
-async function prbRun(sec){PRB.on=true;PRB.R=[];const qs=new URLSearchParams(location.search),goal=TOUCHDEV?30:45,box=document.createElement('div');box.id='prb';box.style.cssText='position:fixed;z-index:80;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));max-width:560px;max-height:86%;overflow:auto;background:rgba(14,20,16,.9);color:#f3efe2;border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif';document.body.appendChild(box);
+async function prbRun(sec){PRB.on=true;PRB.R=[];const qs=new URLSearchParams(location.search),goal=TOUCHDEV?30:45,box=document.createElement('div');box.id='prb';box.style.cssText='position:fixed;z-index:80;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));max-width:560px;max-height:86%;overflow:auto;background:rgba(14,20,16,.985);color:#f3efe2;border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif';document.body.appendChild(box);
   const draw=(end,er)=>{box.innerHTML='<b style="font-size:17px">Prueba de fluidez · v38</b><div style="opacity:.8;margin:2px 0 8px">'+(end?'Terminada':'Midiendo… no toques la pantalla')+' · carga hasta poder moverte: <b>'+(PRB.load/1000).toFixed(1)+' s</b> · objetivo '+goal+' imágenes/s</div>'+PRB.R.map(o=>'<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.12);padding:3px 0"><span>'+o.n+'</span><b style="color:'+(o.fps>=goal?'#a8dc7a':'#ffb37a')+'">'+o.fps+'</b></div>').join('')+(end?'<div style="margin-top:8px">'+(er.length?'Fallos: '+er.join('; '):'Sin fallos visuales detectados.')+'</div><button class="btn" id="prbX" type="button" style="margin-top:10px;width:100%">Cerrar</button>':'');const x=$('prbX');if(x)x.onclick=()=>box.remove();};
   draw(false);setPanel(false);const er=new Set();for(const [n,c] of PRB_L){await prbOne(n,c,sec);prbCheck().forEach(x=>er.add(x));draw(false);}PRB.err=[...er];draw(true,PRB.err);PRB.on=false;return {load:PRB.load,R:PRB.R,err:PRB.err};}
 /* tiempo real de la gráfica por fotograma, sin depender de que Chrome frene la página: dibuja n fotogramas seguidos y espera a que acaben */
