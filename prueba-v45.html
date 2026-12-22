@@ -74,7 +74,7 @@ body.vmode #fotoBtn,body.xmode #fotoBtn,body.walk #fotoBtn,body.fotom #fotoBtn{d
 @media (max-width:760px){body.pOpen #fotoBtn{display:none}}
 body.fotom #panel,body.fotom #toggle,body.fotom #miniWrap,body.fotom #card,body.fotom #labels,body.fotom .hint,body.fotom .hud,body.fotom #compass,body.fotom #helpBtn,body.fotom #walkBtn,body.fotom #upd,body.fotom #joy{display:none!important}
 #fotoBar{position:absolute;inset:0;z-index:30;touch-action:none}#fotoBar[hidden]{display:none}
-.ftb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);padding:8px 10px 8px 14px;border-radius:12px;background:rgba(14,18,16,.86);color:#f3efe2;font-size:13px}
+.ftb{box-sizing:border-box;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);padding:8px 10px 8px 14px;border-radius:12px;background:rgba(14,18,16,.86);color:#f3efe2;font-size:13px}
 .ftl{min-width:118px}.ftl b{display:block;font-weight:600;white-space:nowrap}.ftl span{display:block;height:3px;margin-top:5px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.ftl i{display:block;height:100%;width:0;background:#b9d67a}
 .ftb .btn{padding:8px 11px;min-height:40px;white-space:nowrap}.ftb .btn[aria-pressed="true"]{background:#f3efe2;color:#1b221d}.ftb .btn:disabled{opacity:.45}
 @media (max-width:480px){.ftb{flex-wrap:wrap;justify-content:center;width:calc(100% - 20px)}.ftl{width:100%}}
