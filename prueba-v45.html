@@ -241,7 +241,7 @@ body.vmode #miniWrap{display:none}
   <div id="help" hidden role="dialog" aria-label="Cómo moverse"><button class="btn" id="helpX" type="button" aria-label="Cerrar">✕</button><h2>Cómo moverse</h2>
     <h3>Ratón</h3><ul><li><b>Arrastrar</b> con el botón izquierdo: girar alrededor del punto que miras</li><li><b>Botón derecho</b> o <b>Mayús + arrastrar</b>: desplazarse sobre el suelo</li><li><b>Rueda</b>: acercar o alejar hacia donde apunta el ratón</li><li><b>Doble clic</b>: volar a ese punto</li><li><b>Clic en un árbol</b>: su ficha</li><li><b>Brújula</b>: mirar al norte</li><li><b>Paseo</b>: andar a la altura de los ojos; arrastrar para mirar</li></ul>
     <h3>Teclado</h3><ul><li><b>W A S D</b> o <b>flechas</b>: andar</li><li><b>Q / E</b>: girar a izquierda / derecha</li><li><b>R / F</b>: subir / bajar</li><li><b>Mayús</b>: más rápido</li><li><b>?</b>: esta ayuda</li></ul>
-    <h3>Móvil</h3><ul><li><b>Un dedo</b>: girar alrededor del punto que miras</li><li><b>Dos dedos</b>: moverlos juntos para desplazarse; abrirlos o cerrarlos para acercar o alejar hacia ese punto</li><li><b>Doble toque</b>: volar a ese punto</li><li><b>Toque en un árbol</b>: su ficha</li><li><b>Brújula</b>: mirar al norte</li><li><b>Paseo</b>: el joystick para andar y un dedo para mirar</li></ul>
+    <h3>Móvil</h3><ul><li><b>Un dedo</b>: girar alrededor del punto que miras</li><li><b>Dos dedos</b>: moverlos juntos para desplazarse; abrirlos o cerrarlos para acercar o alejar hacia ese punto</li><li><b>Doble toque</b>: volar a ese punto</li><li><b>📷 Foto</b>: para el viento y saca la vista con mucha más calidad; se puede guardar</li><li><b>Toque en un árbol</b>: su ficha</li><li><b>Brújula</b>: mirar al norte</li><li><b>Paseo</b>: el joystick para andar y un dedo para mirar</li></ul>
     <h3>Vídeo del año</h3><ul><li><b>Toca la pantalla</b> para ver la barra: pausa, 10 s atrás o adelante, avance y salir</li><li><b>Enter</b>: pausa / seguir</li><li><b>→ / ←</b>: 10 s adelante / atrás</li><li><b>Esc</b>: salir</li></ul><p class="ver">Versión v45 (prueba) · 22 dic 2026</p></div>
   <button class="btn" id="toggle" type="button" aria-expanded="true" aria-controls="panel">Ocultar ajustes</button>
 
@@ -2515,7 +2515,7 @@ void main(){
      float d0=dot(Ng,uSunD),d1=dot(n2,uSunD);lt=vec3(clamp(1.0+(abs(d1)-abs(d0))*1.3,0.62,1.4));Ng=n2;}
    col=c*(vLd*sh*lt+vLa*mix(1.0,0.80+0.20*lt.x,k));
    float nv=clamp(dot(Ng,V),0.0,1.0),F=(0.014+0.062*pow(1.0-nv,3.0))*(1.0-0.8*uYellow)*(1.0-uSnow);vec3 R=reflect(-V,normalize(mix(N0,Ng,0.35)));vec3 sk=mix(uSkyC,vec3(dot(uSkyC,vec3(0.33)))*vec3(1.0,1.02,0.92),0.80);vec3 env=mix(uGndC*0.55,sk*1.5,smoothstep(-0.25,0.45,R.y));
-   col+=env*F*(0.25+0.75*vAo)*k;col+=uSunC*vec3(0.95,1.0,0.92)*sh*(1.0-uSnow)*(mix(vSp*0.10,0.05*vSp+0.20*pow(max(dot(R,uSunD),0.0),22.0),k));}}
+   col+=env*F*(0.25+0.75*vAo)*(0.35+0.65*sf)*k;col+=uSunC*vec3(0.95,1.0,0.92)*sh*(1.0-uSnow)*(mix(vSp*0.10,0.05*vSp+0.20*pow(max(dot(R,uSunD),0.0),22.0),k));}}
 #else
   vec3 col=c*(vLd*sh+vLa)+uSunC*(vSp*0.10*sh*(1.0-uSnow))*vec3(0.93,1.0,0.90);
 #endif
@@ -2928,7 +2928,7 @@ function bosqueQual(){const r=BQR[S.quality];BQ.r0=r[0];BQ.r1=r[1];BQ.dirty=true
 function bosqueTex(){const mk=(src,u,srgb)=>{if(!src)return;const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.anisotropy=Math.min(4,ANISO);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;u.value=t;bakeAll();BQ.shDirty=true;};im.src=src;};
   const T=window.TEX37||{};mk(T.leaf,BTEX.leaf);if(T.leaf){const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(4,ANISO);t.needsUpdate=true;MAT.litter.map=t;{const ob=MAT.litter.onBeforeCompile,k0=MAT.litter.customProgramCacheKey();if(!MAT.litter.userData.g){MAT.litter.userData.g=1;MAT.litter.onBeforeCompile=(sh,r)=>{ob.call(MAT.litter,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=vec3(dot(diffuseColor.rgb,vec3(0.3,0.59,0.11)))*vec3(1.25,1.08,0.85);');};MAT.litter.customProgramCacheKey=()=>k0+'g';}}MAT.litter.needsUpdate=true;};im.src=T.leaf;}mk(T.fruit,BTEX.fruit);mk(T.bark,BTEX.bark);mk(T.rel,BTEX.rel);}
 
-function applyChunkDate(ch){if(ch.lg)ch.lg.visible=U.uLG.value>0.01&&!ch.lgFar;if(ch.cover)ch.cover.visible=ch.cvOn&&U.uCovH.value>0.1;
+function applyChunkDate(ch){if(ch.lg){ch.lg.visible=U.uLG.value>0.01&&!ch.lgFar;for(const o of ch.lg.children)if(o.material===MAT.lineGrass)o.visible=U.uGreen.value>0.35;}if(ch.cover)ch.cover.visible=ch.cvOn&&U.uCovH.value>0.1;
   if(ch.prune)ch.prune.visible=!unprunedNow()&&S.doy>=14.5&&S.doy<196.5;if(ch.cutm)ch.cutm.visible=!unprunedNow()&&S.doy>=14.5&&S.doy<95;if(ch.abono)ch.abono.visible=S.doy>=45.5&&S.doy<107.5;
   const P=P_||phen(S.doy,S.year);
   if(ch.marc){const n=Math.round(ch.marc.userData.n*marcR(S.doy));ch.marc.count=n;ch.marc.visible=n>0;}
@@ -6335,16 +6335,16 @@ function ftStart(){
   FT.sv={r0:BQ.r0,r1:BQ.r1,gov:GOV.on,k:GOV.k};GOV.on=false;GOV.k=1;BQ.r0=Math.max(BQ.r0,TOUCHDEV?15:19);BQ.r1=Math.max(BQ.r1,TOUCHDEV?45:62);FT.w=0;}
 /* se llama en cada fotograma: espera a que todo esté quieto y cargado, y entonces revela */
 function ftTick(now){
-  if(!FT.on){if(!FT.wait)return false;const e=now-FT.wait;++FT.w;if(FT.w<4||FT.w<24&&e<1300||!ftCan()&&e<9000)return false;ftBegin();return true;}
+  if(!FT.on){if(!FT.wait)return false;const e=now-FT.wait;++FT.w;if(FT.w<4||FT.w<24&&e<1300||!ftCan()&&e<20000)return false;ftBegin();return true;}
   const t0=performance.now();ftSample();if(!TOUCHDEV&&FT.n<FT.N&&FT.ms<26)ftSample();FT.ms=FT.ms*0.8+0.2*(performance.now()-t0);
   if(FT.n>=5||FT.n>=FT.N)ftShow();$('fotoP').style.width=Math.round(100*FT.n/FT.N)+'%';
   if(FT.n>=FT.N){$('fotoT').textContent='Foto lista';$('fotoS').disabled=false;FT.done=true;}else $('fotoT').textContent='Revelando… '+Math.round(100*FT.n/FT.N)+' %';
   last=now;return true;}
-function ftSize(){const W=canvas.clientWidth||innerWidth,H=canvas.clientHeight||innerHeight,mx=TOUCHDEV?1.9e6:3.7e6,k=Math.min(3,Math.sqrt(mx/(W*H)),renderer.capabilities.maxTextureSize/Math.max(W,H));return [Math.round(W*k),Math.round(H*k)];}
+function ftSize(){const W=canvas.clientWidth||innerWidth,H=canvas.clientHeight||innerHeight,mx=TOUCHDEV?1.6e6:3.7e6,k=Math.min(3,Math.sqrt(mx/(W*H)),renderer.capabilities.maxTextureSize/Math.max(W,H));return [Math.round(W*k),Math.round(H*k)];}
 function ftBegin(){
   FT.wait=0;FT.on=true;FT.done=false;FT.n=0;FT.ms=30;FT.N=FT.Nt||(TOUCHDEV?96:168);const [W,H]=ftSize();FT.W=W;FT.H=H;
-  const ty=renderer.extensions.get('EXT_color_buffer_float')?THREE.FloatType:THREE.HalfFloatType,o=t=>({minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,type:t,stencilBuffer:false,depthBuffer:false,generateMipmaps:false});
-  const lin=renderer.extensions.get('OES_texture_float_linear')||ty===THREE.HalfFloatType;
+  const ty=!TOUCHDEV&&renderer.extensions.get('EXT_color_buffer_float')?THREE.FloatType:THREE.HalfFloatType,o=t=>({minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,type:t,stencilBuffer:false,depthBuffer:false,generateMipmaps:false});
+  const lin=ty===THREE.HalfFloatType||renderer.extensions.get('OES_texture_float_linear');
   FT.raw=new THREE.WebGLRenderTarget(W,H,Object.assign(o(THREE.HalfFloatType),{depthBuffer:true}));FT.raw.texture.encoding=THREE.sRGBEncoding;
   FT.a=new THREE.WebGLRenderTarget(W,H,o(ty));FT.b=new THREE.WebGLRenderTarget(W,H,o(ty));FT.fa=new THREE.WebGLRenderTarget(W,H,o(THREE.HalfFloatType));FT.fb=new THREE.WebGLRenderTarget(W,H,o(THREE.HalfFloatType));
   [FT.a,FT.b,FT.fa].forEach(r=>{if(r!==FT.a&&r!==FT.b||lin){r.texture.minFilter=r.texture.magFilter=THREE.LinearFilter;}});FT.fb.texture.minFilter=FT.fb.texture.magFilter=THREE.LinearFilter;FT.fn=0;
@@ -6362,7 +6362,7 @@ function ftLight(dir,r,g,b,sc){SUNDIR.copy(dir);SF.copy(FT.sf);sun.target.positi
 function ftSample(){
   const i=FT.n,q=i+1,sunny=i%3===0,cl=skyU.uCloud.value;
   // un poco de temblor de la cámara (bordes limpios) y, si se quiere, fondo suave como en una cámara de verdad
-  camera.position.copy(FT.cp);camera.quaternion.copy(FT.cq);if(FT.blur){const a=ftH(q,11)*6.283,r=Math.sqrt(ftH(q,13))*Math.min(0.014,0.0032*FT.fd+0.002);_fx.set(1,0,0).applyQuaternion(FT.cq);_fy.set(0,1,0).applyQuaternion(FT.cq);const f=_fd.set(0,0,-1).applyQuaternion(FT.cq).multiplyScalar(FT.fd).add(FT.cp).clone();camera.position.addScaledVector(_fx,Math.cos(a)*r).addScaledVector(_fy,Math.sin(a)*r);const u=camera.up.clone();camera.up.copy(_fy);camera.lookAt(f);camera.up.copy(u);}
+  camera.position.copy(FT.cp);camera.quaternion.copy(FT.cq);if(FT.blur){const a=ftH(q,11)*6.283,r=Math.sqrt(ftH(q,13))*Math.min(0.0105,0.0026*FT.fd+0.0015);_fx.set(1,0,0).applyQuaternion(FT.cq);_fy.set(0,1,0).applyQuaternion(FT.cq);const f=_fd.set(0,0,-1).applyQuaternion(FT.cq).multiplyScalar(FT.fd).add(FT.cp).clone();camera.position.addScaledVector(_fx,Math.cos(a)*r).addScaledVector(_fy,Math.sin(a)*r);const u=camera.up.clone();camera.up.copy(_fy);camera.lookAt(f);camera.up.copy(u);}
   camera.setViewOffset(FT.W,FT.H,ftH(q,2)-0.5,ftH(q,3)-0.5,FT.W,FT.H);camera.updateMatrixWorld();
   if(sunny){const k=i/3+1,a=ftH(k,2)*6.283,r=Math.sqrt(ftH(k,3))*(0.0075+0.05*cl);_fx.set(0,1,0).cross(FT.sd).normalize();_fy.crossVectors(FT.sd,_fx);_fd.copy(FT.sd).addScaledVector(_fx,Math.cos(a)*r).addScaledVector(_fy,Math.sin(a)*r).normalize();ftLight(_fd.clone(),FT.sun.r*3,FT.sun.g*3,FT.sun.b*3,0);}
   else{const k=Math.floor(i/3)*2+(i%3),y=Math.max(0.05,ftH(k,2)),a=ftH(k,3)*6.283,r=Math.sqrt(1-y*y);_fd.set(r*Math.cos(a),y,r*Math.sin(a));FT.skyAt(_fd,_fc);const w=2*1.5*0.86,mx=(c,m)=>0.35+0.65*c/Math.max(m,1e-3);ftLight(_fd.clone(),FT.sky.r*w*mx(_fc.r,FT.sm.r),FT.sky.g*w*mx(_fc.g,FT.sm.g),FT.sky.b*w*mx(_fc.b,FT.sm.b),1);}
