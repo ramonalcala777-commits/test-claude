@@ -2022,7 +2022,7 @@ function* buildChunkGen(cell,A){
       im.castShadow=false;im.receiveShadow=true;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;lgM.add(im);});
     lgM.visible=U.uLG.value>0.01;grp.add(lgM);}
   yield;
-  let cover=null;if(cvl.length){cover=new THREE.InstancedMesh(GRASS.cov||COVER_GEO,GRASS.covM||MAT.cover,cvl.length);const cc=new THREE.Color();
+  let cover=null;if(cvl.length){{const rs=rng(hashI(cell.gx*53,cell.gz*97));for(let i=cvl.length-1;i>0;i--){const j=Math.floor(rs()*(i+1)),t=cvl[i];cvl[i]=cvl[j];cvl[j]=t;}}cover=new THREE.InstancedMesh(GRASS.cov||COVER_GEO,GRASS.covM||MAT.cover,cvl.length);const cc=new THREE.Color();
     cvl.forEach((p,i)=>{M.makeRotationY(p[3]).scale(Sc.set(p[2]*1.2,p[2]*1.48,p[2]*1.2)).setPosition(p[0],0,p[1]);cover.setMatrixAt(i,M);cover.setColorAt(i,cc.setScalar(p[4]));});
     cover.receiveShadow=true;cover.instanceMatrix.needsUpdate=true;if(cover.instanceColor)cover.instanceColor.needsUpdate=true;cover.visible=false;grp.add(cover);}
   yield;
@@ -2569,7 +2569,7 @@ function govTick(now,dms){if(!GOV.on||VM||document.hidden||dms>400||!CH.warm||CH
   const a=GOV.a.sort((x,y)=>x-y),m=a[Math.floor(a.length*0.6)];GOV.a=[];const T=TOUCHDEV?25:20.5;
   if(m>T){GOV.hi=0;if(++GOV.lo>=1){GOV.lo=0;if(GOV.k>0.56)GOV.k=Math.max(0.55,GOV.k-(m>32?0.18:0.09));else{const mn=TOUCHDEV?0.8:0.7;if(DR.s>mn+0.01&&m>(TOUCHDEV?30:22)){DR.s=Math.max(mn,DR.s-0.08);setPR();}}}}
   else if(m<(TOUCHDEV?18:17.2)){GOV.lo=0;if(++GOV.hi>=4){GOV.hi=0;if(DR.s<0.99){DR.s=Math.min(1,DR.s+0.06);setPR();}else if(GOV.k<1)GOV.k=Math.min(1,GOV.k+0.06);}}else{GOV.lo=0;GOV.hi=0;}}
-const BQR={baja:[9,30],media:[13,44],alta:[19,64]};
+const BQR={baja:[9,30],media:[12,37],alta:[19,64]};
 function bosqueQual(){const r=BQR[S.quality];BQ.r0=r[0];BQ.r1=r[1];BQ.dirty=true;BQ.shDirty=true;if(IMP.rt){IMP.alloc();if(IMP.fresh){bakeAll();BQ.first=false;}}}
 function bosqueTex(){const mk=(src,u,srgb)=>{if(!src)return;const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.anisotropy=Math.min(4,ANISO);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;u.value=t;bakeAll();BQ.shDirty=true;};im.src=src;};
   const T=window.TEX37||{};mk(T.leaf,BTEX.leaf);mk(T.fruit,BTEX.fruit);mk(T.bark,BTEX.bark);}
@@ -2614,7 +2614,7 @@ function updateStreaming(){if(S.year>=2031&&!BQ.sir)sirLoad();
   const R=VM?Math.min(q.near,26):q.near,need=[];
   if(detailOn){const g0=Math.floor((_f.x-R)/CH.W),g1=Math.floor((_f.x+R)/CH.W),h0=Math.floor((_f.z-R)/CH.H),h1=Math.floor((_f.z+R)/CH.H);
     for(let gx=g0;gx<=g1;gx++)for(let gz=h0;gz<=h1;gz++){const c=CH.cells.get(gx+','+gz);if(!c)continue;const cx=(gx+0.5)*CH.W,cz=(gz+0.5)*CH.H;
-      const d=Math.hypot(Math.max(0,Math.abs(cx-_f.x)-CH.W/2),Math.max(0,Math.abs(cz-_f.z)-CH.H/2));if(d<=R)need.push([d,c]);}}
+      const d=Math.hypot(Math.max(0,Math.abs(cx-_f.x)-CH.W/2),Math.max(0,Math.abs(cz-_f.z)-CH.H/2));if(d<=R||d<=R+5&&CH.active.has(c.key))need.push([d,c]);}}
   need.sort((a,b)=>a[0]-b[0]);const needKeys=new Set(need.map(n=>n[1].key));let changed=false;
   for(const [k,ch] of CH.active){if(!needKeys.has(k)){world.remove(ch.group);fadeEnd(ch);CH.active.delete(k);changed=true;}}
   const t0=performance.now();let built=0;const dk=S.doy+'|'+S.year;
@@ -5475,7 +5475,7 @@ const PRF={on:false,n:0,t:{}};function PF(k,f){if(!PRF.on)return f();const t=per
 // v35: lo que queda detrás de la cámara no se dibuja (antes se dibujaban todos los árboles cercanos y medianos, se vieran o no)
 const _frus=new THREE.Frustum(),_pmx=new THREE.Matrix4();
 function cullTick(){camera.updateMatrixWorld();_pmx.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_frus.setFromProjectionMatrix(_pmx);
-  for(const ch of CH.active.values()){if(!ch.sph||!ch.group)continue;const v=_frus.intersectsSphere(ch.sph);if(ch.group.visible!==v)ch.group.visible=v;if(v){const s=ch.sph,d=camera.position.distanceTo(s.center)-s.radius+6;if(ch.tieM)ch.tieM.visible=d<32;if(ch.stkM)ch.stkM.visible=d<62;if(ch.stcM&&!XR.on)ch.stcM.visible=d<62;}}
+  for(const ch of CH.active.values()){if(!ch.sph||!ch.group)continue;const v=_frus.intersectsSphere(ch.sph);if(ch.group.visible!==v)ch.group.visible=v;if(v){const s=ch.sph,d=camera.position.distanceTo(s.center)-s.radius+6;if(ch.tieM)ch.tieM.visible=d<32;if(ch.cover&&ch.cover.isInstancedMesh){const cn=ch.cvN||(ch.cvN=ch.cover.count);ch.cover.count=Math.round(cn*(XR.on||CUT.on?1:clamp(1.28-d/70,0.5,1)));}if(ch.stkM)ch.stkM.visible=d<62;if(ch.stcM&&!XR.on)ch.stcM.visible=d<62;}}
   if(RING.group)for(const o of RING.group.children){const sp=o.userData.sph;if(!sp)continue;const v=(o.userData.rf?o.userData.want:true)&&_frus.intersectsSphere(sp);if(o.visible!==v)o.visible=v;}}
 function frameIn(now){
   if(PRF.on)PRF.n++;
