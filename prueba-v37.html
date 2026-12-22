@@ -2336,7 +2336,7 @@ class CardB{constructor(mode){this.mode=mode||'hi';this.i=[];this.p=[];this.n=[]
   build(){if(!this.k)return null;const g=new THREE.BufferGeometry(),I=new (this.p.length/3>65535?Uint32Array:Uint16Array)(this.i);
     const cl=(a)=>Uint8Array.from(a,x=>x<0?0:x>255?255:Math.round(x));
     g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(this.p),3));g.setAttribute('normal',new THREE.BufferAttribute(Int8Array.from(this.n,x=>Math.round(x)),3,true));g.setAttribute('aBase',new THREE.BufferAttribute(new Float32Array(this.b),4));
-    g.setAttribute('aLeaf',new THREE.BufferAttribute(cl(this.l),4,true));g.setAttribute('color',new THREE.BufferAttribute(cl(this.c),3,true));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(this.u),2));g.setIndex(new THREE.BufferAttribute(I,1));return g;}}
+    g.setAttribute('aLeaf',new THREE.BufferAttribute(cl(this.l),4,true));g.setAttribute('color',new THREE.BufferAttribute(cl(this.c),3,true));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(this.u),2));g.setIndex(new THREE.BufferAttribute(I,1));g.userData.cv=this.mode==='fr'?0:CPOLY[this.mode].length;return g;}}
 class WoodB{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[];this.nv=0;}
   tube(pts,rads,sides,colAt){const T=new THREE.Vector3(),N=new THREE.Vector3(),B=new THREE.Vector3(),D=new THREE.Vector3(),n=pts.length;let len=0,prev=-1;const ku=Math.max(1,Math.round(rads[0]*6.283/0.22));
     for(let i=0;i<n;i++){T.subVectors(pts[Math.min(n-1,i+1)],pts[Math.max(0,i-1)]).normalize();if(i===0){N.crossVectors(T,Math.abs(T.y)<0.9?UP:XAX).normalize();}else{N.addScaledVector(T,-N.dot(T)).normalize();len+=pts[i].distanceTo(pts[i-1]);}
@@ -2429,7 +2429,7 @@ function bosqueSet(set){ // monta las mallas de las formas del momento
   BG.near.children.slice().forEach(m=>BG.near.remove(m));BG.sh.children.slice().forEach(m=>BG.sh.remove(m));
   set.protos.forEach((P,v)=>{for(let L=0;L<3;L++){const sl=SLOT[v][L];sl.m=[];const src=P.lod[L===2?(P.adult?1:0):L];
       PARTS.forEach(k=>{const b=src[k];if(!b||L===2&&k!=='wood'&&k!=='leaf')return;const mk=k==='bud'?'wood':k==='fruit'&&P.male?'male':k;
-        const m=new THREE.Mesh(instGeo(b,sl),L===2?BM[mk][2]:k==='bud'?BUDM:BM[mk][L]);m.frustumCulled=false;m.userData.k=k;m.userData.male=P.male;m.userData.cr=P.cr;m.receiveShadow=L<2;m.castShadow=L===2;if(L===2)m.customDepthMaterial=BM.dep[mk];
+        const m=new THREE.Mesh(instGeo(b,sl),L===2?BM[mk][2]:k==='bud'?BUDM:BM[mk][L]);m.frustumCulled=false;m.userData.k=k;m.userData.male=P.male;m.userData.cr=P.cr;m.userData.cv=L===0&&k==='leaf'?b.userData.cv:0;m.receiveShadow=L<2;m.castShadow=L===2;if(L===2)m.customDepthMaterial=BM.dep[mk];
         m.onBeforeRender=crHook;m.visible=false;sl.m.push(m);(L===2?BG.sh:BG.near).add(m);});}});
   // datos de cada árbol para la ficha, la cámara y las etiquetas
   const Lw=set.sw,Lh=set.sh;BQ.set=set;
@@ -2437,7 +2437,7 @@ function bosqueSet(set){ // monta las mallas de las formas del momento
     t.rot=(rng(t.sid*31)()<0.5?0:Math.PI)+(t.rr||0);t.br=t.rot+(set.adult?((h>>>3)%1000/1000-0.5)*0.36:0);t.sw=vg*Lw;t.shh=(set.adult?0.94+0.12*((h>>>9)%100)/100:vg)*Lh;
     t.h=P.H*t.shh;t.hc=P.hc*(set.adult?1:vg);t.ext=P.ext*t.sw;t.extZ=P.extZ*t.sw;
     IMP.a0.array.set([t.u,t.v,t.br,v],i*4);IMP.a1.array.set([t.sw,t.shh,(h%997)/997,0],i*4);});
-  IMP.a0.needsUpdate=true;IMP.a1.needsUpdate=true;IMP.dims();BQ.dirty=true;bakeAll();}
+  IMP.a0.needsUpdate=true;IMP.a1.needsUpdate=true;IMP.dims();BQ.dirty=true;BQ.shDirty=true;bakeAll();}
 const crHook=function(r,s,c,g,m){const cr=this.userData.cr;if(m.uniforms&&m.uniforms.uCr){m.uniforms.uCr.value.set(cr[0],cr[1],cr[2],cr[3]);m.uniformsNeedUpdate=true;}};
 const BUDM=bqMat('wood',0);BUDM.vertexShader=BUDM.vertexShader; // yemas: misma madera (se ocultan sin yema)
 /* ---- lejos: fotos del árbol ---- */
@@ -2522,6 +2522,17 @@ function protFar(){if(!PFAR.on){PFAR.on=true;PFAR.m.material=MAT.prot;PFAR.s.mat
   PFAR.m.count=n;PFAR.s.count=st?n:0;PFAR.m.instanceMatrix.needsUpdate=true;PFAR.s.instanceMatrix.needsUpdate=true;}
 const _hm=new THREE.Matrix4();
 function protW(){const a=BQ.set&&BQ.set.adult&&BQ.data&&BQ.data.tr;return Math.max(1,((a?BQ.data.tr*BQ.set.sw:growth(lastA).trunkR)*1.12+0.014)/0.05);}
+/* hojas del árbol más cercano de cada forma, de delante hacia atrás: lo tapado no se llega a pintar (misma imagen, casi la mitad de trabajo).
+   Solo se reordena cuando la cámara se ha movido un poco respecto al árbol, y dos formas por fotograma como mucho. */
+const LSO={k:new Uint16Array(0),o:null,h:new Uint32Array(1025)};
+function leafOrder(c){let left=2;for(const S2 of SLOT){const s=S2[0];if(!s.n)continue;const m=s.m.find(x=>x.userData.k==='leaf');if(!m)continue;const g=m.geometry,cv=m.userData.cv;if(!cv)continue;
+    const a=s.a0.array,co=Math.cos(a[2]),si=Math.sin(a[2]),dx=(c.x-a[0])/a[3],dz=(c.z-a[1])/a[3],x=dx*co-dz*si,z=dx*si+dz*co,y=c.y/s.a1.array[0],q=m.userData.lo;
+    if(q){const e=(q[0]-x)**2+(q[1]-y)**2+(q[2]-z)**2,D=x*x+z*z;if(e<Math.max(0.12,D*0.012))continue;}
+    m.userData.lo=[x,y,z];const B=g.attributes.aBase.array,st=cv*4,n=B.length/st,nt=cv-2,I=g.index.array;if(LSO.k.length<n)LSO.k=new Uint16Array(n);const K=LSO.k,H=LSO.h;let d0=1e9,d1=0;
+    if(!LSO.d||LSO.d.length<n)LSO.d=new Float32Array(n);const F=LSO.d;for(let i=0,p=0;i<n;i++,p+=st){const u=B[p]-x,v=B[p+1]-y,w=B[p+2]-z,d=Math.sqrt(u*u+v*v+w*w);F[i]=d;if(d<d0)d0=d;if(d>d1)d1=d;}
+    const f=1023/Math.max(1e-3,d1-d0);H.fill(0);for(let i=0;i<n;i++){const b=(F[i]-d0)*f|0;K[i]=b;H[b+1]++;}for(let b=0;b<1024;b++)H[b+1]+=H[b];
+    for(let i=0;i<n;i++){let w=H[K[i]]++*nt*3;const v=i*cv;for(let t=1;t<=nt;t++){I[w++]=v;I[w++]=v+t;I[w++]=v+t+1;}}
+    g.index.needsUpdate=true;if(--left<=0)return;}}
 /* ---- cada fotograma: qué árbol va en cada nivel ---- */
 const _bsp=new THREE.Sphere(new THREE.Vector3(),3);
 function bosqueTick(now){
@@ -2537,6 +2548,7 @@ function bosqueTick(now){
   BQ.stats.l0=BQ.stats.l1=0;const lv=P_?P_.leafOut>0.001&&P_.fall<0.999||LU.uMarc.value>0.01:true,bv=P_&&P_.bud>0.01;
   for(const s of SLOT)for(let L=0;L<2;L++){const q=s[L];if(q.n){q.a0.updateRange.offset=0;q.a0.updateRange.count=q.n*4;q.a1.updateRange.count=q.n*4;q.a0.needsUpdate=true;q.a1.needsUpdate=true;}BQ.stats['l'+L]+=q.n;
     for(const m of q.m){const k=m.userData.k,on=q.n>0&&(k==='wood'||k==='leaf'&&lv||k==='bud'&&bv||k==='fruit'&&FST[m.userData.male?'m':'f'].uFr.value>0.02);m.visible=on;m.geometry.instanceCount=q.n;}}
+  if(lv)leafOrder(c);
   IMP.alloc();if(BQ.bake.length){const n=BQ.first?(VM?2:1):8;for(let i=0;i<n&&BQ.bake.length;i++)bakeLayer(BQ.bake.shift());BQ.first=true;}
   bakeMips();protFar();}
 /* sombras reales: solo se recalculan cuando algo cambia (sol, sitio o árboles), no en cada fotograma */
@@ -2625,7 +2637,7 @@ function updateStreaming(){if(S.year>=2031&&!BQ.sir)sirLoad();
         let r;do{r=pb.gen.next();}while(!r.done&&performance.now()<t0+(UPD.on?8:4));if(!r.done)break;CH.pb=null;ch=r.value;ch.sig=sg;CH.cache.set(ck,ch);built++;}
       else ch=buildChunk(xs?{key:c.key,gx:c.gx,gz:c.gz,trees:c.trees.filter(t=>t!==XR.t)}:c,A);ch.sig=sg;CH.cache.set(ck,ch);built++;}
     applyChunkDate(ch);applyChunkRiego(ch);ch.used=performance.now();
-    if(cur){world.remove(cur.group);fadeEnd(cur);}world.add(ch.group);if(!ch.st){ch.st=1;ch.group.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false;if(o.material===MAT.tie)ch.tieM=o;else if(o.material===MAT.stake)ch.stkM=o;else if(o.material===MAT.stick)ch.stcM=o;});}(ch.sph||(ch.sph=(()=>{const tr=ch.trees||[];if(!tr.length)return null;let cx=0,cz=0;tr.forEach(t=>{cx+=t.u;cz+=t.v;});cx/=tr.length;cz/=tr.length;let r=0;tr.forEach(t=>{r=Math.max(r,(t.u-cx)**2+(t.v-cz)**2);});return new THREE.Sphere(new THREE.Vector3(cx,2,cz),Math.sqrt(r)+6);})()),CH.active.set(c.key,ch));changed=true;if(!cur&&FADE.ok)fadeStart(ch);}
+    if(cur){world.remove(cur.group);fadeEnd(cur);}world.add(ch.group);BQ.shDirty=true;if(!ch.st){ch.st=1;ch.group.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false;if(o.material===MAT.tie)ch.tieM=o;else if(o.material===MAT.stake)ch.stkM=o;else if(o.material===MAT.stick)ch.stcM=o;});}(ch.sph||(ch.sph=(()=>{const tr=ch.trees||[];if(!tr.length)return null;let cx=0,cz=0;tr.forEach(t=>{cx+=t.u;cz+=t.v;});cx/=tr.length;cz/=tr.length;let r=0;tr.forEach(t=>{r=Math.max(r,(t.u-cx)**2+(t.v-cz)**2);});return new THREE.Sphere(new THREE.Vector3(cx,2,cz),Math.sqrt(r)+6);})()),CH.active.set(c.key,ch));changed=true;if(!cur&&FADE.ok)fadeStart(ch);}
   {let rk=0;for(const [d,c] of need){const ch=CH.active.get(c.key);if(!ch)continue;const fk=d<1.5&&rk++<2?1:d<3?0.85:d<12?0.7:d<24?0.4:0.2;{const ud=ch.group.userData,bf=ud.bf,sh=d<14;const bfOn=!ud.adult||(S.quality==='alta'||VM?d<4:fk>=1);if(bf)bf.visible=bfOn;if(ch.bud){const bv=!!(P_&&P_.bud>0.01)&&(bfOn||!ch.group.userData.bf);if(ch.bud.visible!==bv)ch.bud.visible=bv;}if(ud.bi)ud.bi.visible=d<12;if(ud.bk)ud.bk.castShadow=sh;if(ch.leaf)ch.leaf.castShadow=sh;ch.nutFar=d>=6;if(ch.nuts){const nv=S.doy>=252&&S.doy<352&&!ch.nutFar;if(ch.nuts.visible!==nv)ch.nuts.visible=nv;}if(ch.lg){ch.lgFar=d>=14;const v=U.uLG.value>0.01&&d<14;if(ch.lg.visible!==v)ch.lg.visible=v;}}if(ch.leaf&&ch.leaf.userData.g2){const g=fk>=1?ch.leaf.userData.g8:ch.leaf.userData.g2;if(ch.leaf.geometry!==g)ch.leaf.geometry=g;}if(ch.fk!==fk){ch.fk=fk;if(ch.fruit&&ch.fruit.length)applyChunkDate(ch);}else if(fk>=1&&ch.fruit&&ch.fruit.length&&ch.cm&&(ch.cm.fruit.visible||ch.cm.fruitB&&ch.cm.fruitB.visible)&&ch.splitF&&(ch.splitF.distanceTo(_f)>4||ch.splitC&&ch.splitC.distanceTo(camera.position)>1.5))applyChunkDate(ch);}}
   {const cr=q.coverR;for(const [d,c] of need){const ch=CH.active.get(c.key);if(!ch||!ch.cover)continue;const on=d<=cr;if(on!==ch.cvOn){ch.cvOn=on;ch.cover.visible=on&&U.uCovH.value>0.1;}}}
   if(changed){CH.dirtyRings=true;refreshNear();trimCache();updLineMask();tgenTrim();}
