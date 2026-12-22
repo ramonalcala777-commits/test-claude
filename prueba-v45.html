@@ -2509,13 +2509,13 @@ void main(){
   float w=clamp((dot(N,uSunD)+0.1)/1.1,0.0,1.0);vec3 li=uSunC*w*sh+mix(uGndC*0.9,uSkyC,N.y*0.5+0.5)*(0.62+0.38*sf)*bkA;vec3 col=c*li*mix(1.0,bkA,0.45);
 #else
 #if KIND==0 && LOD==0
-  vec3 col;{float vd=distance(vW,uCamP),k=1.0-smoothstep(3.2,6.8,vd);
-   if(k<0.01)col=c*(vLd*sh+vLa)+uSunC*(vSp*0.10*sh*(1.0-uSnow))*vec3(0.93,1.0,0.90);else{vec3 V=(uCamP-vW)/vd,Ng=N;if(dot(Ng,V)<0.0)Ng=-Ng;vec3 N0=Ng;
-   vec3 lt=vec3(1.0);if(k>0.01&&vLf.z<0.5){float h=dot(texture2D(map,vUv,1.6).rgb,vec3(0.35,0.50,0.15));vec2 dH=clamp(vec2(dFdx(h),dFdy(h)),-0.04,0.04)*0.0034*k;vec3 sX=dFdx(vW),sY=dFdy(vW),R1=cross(sY,Ng),R2=cross(Ng,sX);float D=dot(sX,R1);vec3 n2=abs(D)*Ng-sign(D)*(dH.x*R1+dH.y*R2);n2=dot(n2,n2)>0.0?normalize(n2):Ng;
-     float d0=dot(Ng,uSunD),d1=dot(n2,uSunD);lt=vec3(clamp(1.0+(abs(d1)-abs(d0))*1.3,0.62,1.4));Ng=n2;}
-   col=c*(vLd*sh*lt+vLa*mix(1.0,0.80+0.20*lt.x,k));
-   float nv=clamp(dot(Ng,V),0.0,1.0),F=(0.014+0.062*pow(1.0-nv,3.0))*(1.0-0.8*uYellow)*(1.0-uSnow);vec3 R=reflect(-V,normalize(mix(N0,Ng,0.35)));vec3 sk=mix(uSkyC,vec3(dot(uSkyC,vec3(0.33)))*vec3(1.0,1.02,0.92),0.80);vec3 env=mix(uGndC*0.55,sk*1.5,smoothstep(-0.25,0.45,R.y));
-   col+=env*F*(0.25+0.75*vAo)*(0.35+0.65*sf)*k;col+=uSunC*vec3(0.95,1.0,0.92)*sh*(1.0-uSnow)*(mix(vSp*0.10,0.05*vSp+0.20*pow(max(dot(R,uSunD),0.0),22.0),k));}}
+  vec3 col=c*(vLd*sh+vLa);{vec3 V=uCamP-vW;float vd=length(V),k=1.0-smoothstep(2.8,6.0,vd);
+   if(k<0.01)col+=uSunC*(vSp*0.10*sh*(1.0-uSnow))*vec3(0.93,1.0,0.90);else{V/=vd;vec3 Ng=dot(N,V)<0.0?-N:N;
+     // nervios: la pendiente de la foto de la hoja mirada hacia el sol
+     float lt=1.0;if(vLf.z<0.5){float h=dot(texture2D(map,vUv,1.6).rgb,vec3(0.35,0.50,0.15));vec3 sX=dFdx(vW),sY=dFdy(vW);float g=clamp(dFdx(h),-0.04,0.04)*dot(sX,uSunD)/max(dot(sX,sX),1e-8)+clamp(dFdy(h),-0.04,0.04)*dot(sY,uSunD)/max(dot(sY,sY),1e-8);lt=clamp(1.0-g*0.0046,0.62,1.4);}
+     col=c*(vLd*sh*mix(1.0,lt,k)+vLa*mix(1.0,0.80+0.20*lt,k));
+     float nv=1.0-clamp(dot(Ng,V),0.0,1.0),F=(0.014+0.062*nv*nv*nv)*(1.0-0.8*uYellow)*(1.0-uSnow);vec3 R=reflect(-V,Ng);float sl=dot(uSkyC,vec3(0.33));vec3 env=mix(uGndC*0.55,mix(uSkyC,sl*vec3(1.0,1.02,0.92),0.80)*1.5,smoothstep(-0.25,0.45,R.y));
+     col+=env*F*(0.25+0.75*vAo)*(0.35+0.65*sf)*k+uSunC*vec3(0.95,1.0,0.92)*(sh*(1.0-uSnow)*mix(vSp*0.10,0.05*vSp+0.20*exp2(-32.0*(1.0-max(dot(R,uSunD),0.0))),k));}}
 #else
   vec3 col=c*(vLd*sh+vLa)+uSunC*(vSp*0.10*sh*(1.0-uSnow))*vec3(0.93,1.0,0.90);
 #endif
