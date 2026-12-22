@@ -96,7 +96,7 @@ const anio=(y,d0,d1,q)=>{ // el invierno pasa deprisa
 const arbol=(tr,n)=>({n,f(i,q){let k=0,x=q*tr.length;k=Math.min(tr.length-1,Math.floor(x));const [y,d0,d1]=tr[k],z=x-k,d=anio(y,d0,d1,z);const w=smooth(60,130,d)*(1-smooth(270,330,d));F.fecha(y,d,L(L(10.2,9.0,w),L(16.2,19.0,w),z),F.age(y,d));F.camArbol(y-2025+d/365);F.info={y,d};}});
 const P=F.P={};
 P.tierra={n:144,f(i,q){F.nub=0.42;F.fecha(2025,20,L(8.50,8.78,q));const s=dirAz(),t=T0();F.desnuda=true;const c=[t.u-6,t.v+10];F.cam([c[0]-s[0]*L(46,28,q)+8*q,L(2.0,6.5,ss(q)),c[1]-s[1]*L(46,28,q)],[c[0]+s[0]*60,L(3.5,2.5,q),c[1]+s[1]*60],44);}};
-P.filas={n:216,f(i,q){F.nub=0.30;F.fecha(2025,31,L(9.55,10.3,q));const t=T0(),e=ss(q);F.cam([t.u-46+22*q,L(9,34,e),t.v-46+10*q],[t.u+10,0,t.v+L(8,30,e)],46);F.front=t.v-40+Math.pow(clamp((q-0.03)/0.86,0,1),1.9)*620;}};
+P.filas={n:216,f(i,q){F.nub=0.30;F.fecha(2025,31,L(9.55,10.3,q));const t=T0(),e=ss(q);F.cam([t.u-34+20*q,L(5.5,23,e),t.v-27+8*q],[t.u+10,0,t.v+L(6,24,e)],46);F.front=t.v-24+Math.pow(clamp((q-0.03)/0.86,0,1),1.9)*620;}};
 P.arbol25=arbol([[2025,42,365]],144);
 P.arbol26=arbol([[2026,1,114]],72);
 P.amapolas={n:168,f(i,q){F.nub=0.10;F.fecha(2026,116,L(19.35,19.6,q));const c=F.foto||{p:[-13.15,1.62,18.8],t:[-13.15,0.92,28.8],fov:42.5},m=s5((i-34)/(168-34)),m2=ss((i-26)/142);const p=c.p,t=c.t;F.cam([p[0]+L(0,18,m2)*m2,p[1]+L(0,5.2,m),p[2]+26*m*m],[t[0]+L(0,30,m2)*m2,t[1]-0.9*m,t[2]+40*m],c.fov);}};
