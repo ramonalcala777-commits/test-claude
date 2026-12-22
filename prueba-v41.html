@@ -155,7 +155,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--accent);height:18px;
 #loading.done{opacity:0;pointer-events:none}
 #upd{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(18,24,20,.84);color:#e8efe6;padding:6px 14px;border-radius:999px;font-size:13px;z-index:4;pointer-events:none;opacity:0;transition:opacity .35s}#upd.on{opacity:1}
 #vcap,#vbrand,#vtitle,#vexit{display:none}
-body.vmode #vcap,body.vmode #vbrand{display:block}
+body.vmode #vcap,body.vmode #vbrand{display:block}body.vmode #upd{display:none!important}
 body.vmode #vtitle{display:flex}
 body.vmode #vexit{display:inline-flex}
 body.vmode #panel,body.vmode #toggle,body.vmode .hint,body.vmode .hud,body.vmode .compass,body.vmode #card{display:none!important}
@@ -1388,7 +1388,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,24),new THREE.ShaderMat
   float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   void main(){vec3 d=normalize(vDir);float y=max(d.y,0.0);
     vec3 col=mix(uHor,uZen,pow(y,0.42));col=mix(col,uHor*1.04,0.55*exp(-y*18.0));
-    if(d.y<0.0)col=uHor*0.93;
+    col=mix(uHor*0.93,col,smoothstep(0.0,0.045,d.y));
     float sd=max(dot(d,uSunDir),0.0);
     vec2 dh=normalize(d.xz+1e-5),sh=normalize(uSunDir.xz+1e-5);float side=0.5+0.5*dot(dh,sh);
     col=mix(col,uSunCol*1.05,uWarm*pow(1.0-y,5.0)*side*0.8);
@@ -3464,7 +3464,7 @@ function buildTractor(){
   g.visible=false;world.add(g);TRK.g=g;}
 /* ---------- herbicida: cuba crema suspendida detrás con la barra plegada, y brazo delantero con campana sobre la línea de goteros ---------- */
 function buildHerb(g,K,T){const {M,V,add,box,rbox,cyl,rod,tube,ext}=K,{dark,black,iron,steel,galv,red,yellow}=T;const boom=new THREE.Group();boom.userData.keep=true;g.add(boom);const LZ=ROW_SP/2-0.45;
-  const tank=M('#d8c79c',0.62,0,{},{dust:0.55,gloss:0.35}),fb=M('#2d5fa8',0.55,0.05,{},{dust:0.65,gloss:0.4}),dirtyG=M('#6f6e68',0.6,0.2,{side:THREE.DoubleSide},{dust:0.75,gloss:0.3}),wht=M('#d9d3c0',0.6,0,{},{dust:0.35,gloss:0.3});
+  const tank=M('#d8c79c',0.62,0,{},{dust:0.55,gloss:0.35}),fb=M('#2d5fa8',0.55,0.05,{},{dust:0.65,gloss:0.4}),dirtyG=M('#56564f',0.6,0.2,{side:THREE.DoubleSide},{dust:0.75,gloss:0.3}),wht=M('#d9d3c0',0.6,0,{},{dust:0.35,gloss:0.3});
   // cuba: techo abombado y panza que se estrecha
   {const R=(w,t)=>{const r=[];const pr=[[0.62,0.40],[0.70,0.62],[0.98,0.78],[1.26,0.86],[1.30,0.90],[1.34,0.86],[1.62,0.85],[1.78,0.78],[1.86,0.62],[1.88,0.30]];pr.forEach(([y,z])=>r.push([y,z*w]));pr.slice().reverse().forEach(([y,z])=>r.push([y,-z*w]));r.push(r[0]);return r.map(([y,z])=>[1.25+(y-1.25)*t,z]);};
    const S=[[-2.18,0.80,0.82],[-2.13,0.93,0.95],[-2.02,1.0,1.0],[-1.68,1.0,1.0],[-1.40,1.0,1.0],[-1.30,0.93,0.95],[-1.25,0.80,0.82]];const ge=txLoft(S.map(([x,w,t])=>[x,R(w,t)]),null,0.01);add(ge,tank,0,0,0,boom);}
@@ -3476,7 +3476,7 @@ function buildHerb(g,K,T){const {M,V,add,box,rbox,cyl,rod,tube,ext}=K,{dark,blac
   [0.92,0.70].forEach((y,i)=>{box(0.05,0.05,2.35,dirtyG,-2.42-i*0.02,y,0,boom);});box(0.04,0.04,2.2,dirtyG,-2.50,0.80,0.03,boom);[-1,1].forEach(s=>{cyl(0.018,0.018,0.32,steel,-2.42,0.81,s*1.15,'y',boom,8);cyl(0.034,0.034,0.10,dark,-2.42,0.90,s*1.15,'y',boom,10);});rod([-2.54,0.66,-1.12],[-2.54,0.66,1.12],0.016,galv,boom);
   for(let k=0;k<9;k++){const z=-1.0+k*0.25;cyl(0.02,0.02,0.05,black,-2.54,0.63,z,'y',boom,8);cyl(0.018,0.013,0.035,red,-2.54,0.595,z,'y',boom,8);}for(let k=0;k<5;k++)box(0.03,0.20,0.03,dirtyG,-2.43,0.81,-0.9+k*0.45,boom);
   // brazo delantero
-  rbox(0.30,0.44,0.62,0.04,dark,4.24,0.98,0,boom);rbox(0.10,0.66,0.86,0.02,dirtyG,4.44,0.92,0,boom);box(0.12,0.12,LZ-0.2,dirtyG,4.56,1.02,0.1+LZ/2,boom);rod([4.50,1.36,0.20],[4.55,1.08,1.35],0.036,black,boom,10);rod([4.52,1.24,0.72],[4.56,1.06,1.62],0.016,steel,boom);box(0.10,0.58,0.10,dirtyG,4.56,0.75,LZ,boom);
+  rbox(0.30,0.40,0.56,0.04,dark,4.24,0.98,0,boom);[-0.24,0.24].forEach(z=>box(0.08,0.46,0.08,fb,4.44,1.00,z,boom));[0.82,1.18].forEach(y=>box(0.08,0.07,0.62,fb,4.44,y,0,boom));box(0.12,0.12,LZ-0.2,dirtyG,4.56,1.02,0.1+LZ/2,boom);rod([4.50,1.36,0.20],[4.55,1.08,1.35],0.036,black,boom,10);rod([4.52,1.24,0.72],[4.56,1.06,1.62],0.016,steel,boom);box(0.10,0.58,0.10,dirtyG,4.56,0.75,LZ,boom);
   const hood=new THREE.Group();hood.userData.keep=true;hood.position.set(4.56,0,LZ);boom.add(hood);
   {const s=new THREE.Shape();s.moveTo(-0.21,0.14);s.lineTo(0.21,0.14);s.lineTo(0.19,0.27);s.quadraticCurveTo(0.12,0.40,0,0.40);s.quadraticCurveTo(-0.12,0.40,-0.19,0.27);s.closePath();const ge=new THREE.ExtrudeGeometry(s,{depth:0.98,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.015,bevelSegments:2,curveSegments:10});ge.translate(0,0,-0.49);ge.rotateY(Math.PI/2);add(ge,black,0,0,0,hood);}
   const rub=M('#141414',0.95,0,{},{dust:0.9,gloss:0.05});[-1,1].forEach(s=>{for(let k=0;k<9;k++)box(0.10,0.13,0.012,rub,-0.44+k*0.11,0.09,s*0.20,hood);});for(let k=0;k<4;k++)box(0.012,0.13,0.10,rub,-0.50,0.09,-0.15+k*0.10,hood);
@@ -3586,10 +3586,10 @@ function vTrac(H,p){const L=H.lab,s=trStripNear(0,0)||STRIPS[0],sp=trSpeed(L.k),
 function vLabShots(L){const k=L.id,tr=(f,hour,fov,w,x)=>Object.assign({w,hour,fov,f},x||{});
   const T=(p,H)=>vTrac(H,p);
   if(k==='poda')return [
-    tr((q,p)=>{const t=VS.T0,a=1.95-0.75*q,R=3.5-0.7*q;return [[t.u+Math.cos(a)*R,1.50,t.v+Math.sin(a)*R],[t.u-0.38,1.12,t.v+0.12]];},10.1,36,0.56,{doy:14,crew:1}),
+    tr((q,p)=>{const t=VS.T0,a=1.95-0.65*q,R=4.9-0.8*q;return [[t.u+Math.cos(a)*R,1.50,t.v+Math.sin(a)*R],[t.u-0.38,1.12,t.v+0.12]];},10.1,34,0.56,{doy:14,crew:1}),
     tr((q,p)=>{const t=VS.T0;return [[t.u-9+3.2*q,0.62+0.25*q,t.v+2.15],[t.u+4+3.2*q,0.72,t.v+0.3]];},10.6,42,0.44)];
   if(k==='abono')return [
-    tr((q,p)=>{const t=VS.T0,a=0.95+0.45*q;return [[t.u+Math.cos(a)*3.9,1.25,t.v+Math.sin(a)*3.9],[t.u-0.25,0.80,t.v]];},17.0,36,0.42,{crew:2}),
+    tr((q,p)=>{const t=VS.T0,a=0.95+0.45*q;return [[t.u+Math.cos(a)*4.9,1.35,t.v+Math.sin(a)*4.9],[t.u-0.25,0.80,t.v]];},17.0,36,0.42,{crew:2}),
     tr((q,p)=>{const t=VS.T0,a=1.9-0.5*q;return [[t.u+Math.cos(a)*1.15,0.42+0.10*q,t.v+Math.sin(a)*1.15],[t.u,0.10,t.v]];},17.0,38,0.58,{crew:2})];
   if(k==='rg')return [
     tr(q=>{const t=VS.T0;return [[t.u+3.0-1.6*q,0.24+0.05*q,t.v+0.62],[t.u+1.2-1.6*q,0.03,t.v+0.05]];},9.2,40,0.52),
@@ -3612,7 +3612,7 @@ function vLabShots(L){const k=L.id,tr=(f,hour,fov,w,x)=>Object.assign({w,hour,fo
     tr((q,p,H)=>{const a=T(p,H),c=-2.2+0.55*q;return [[a.u-2+Math.cos(c)*10.5,8.6-1.2*q,a.v+Math.sin(c)*10.5],[a.u-2.2,1.0,a.v]];},8.0,38,0.5),
     tr((q,p,H)=>{const a=T(p,H),b=T(0.78,H),z=TRK.sprSide||1;return [[b.u+1.5,1.35,b.v-z*7.0],[a.u-3.4,1.5,a.v]];},8.0,34,0.5)];
   if(k==='tr')return [
-    tr((q,p,H)=>{const a=T(p,H);return [[a.u-8.2+0.8*q,0.95,a.v+2.9],[a.u-0.6,1.05,a.v-0.1]];},20.0,38,0.52),
+    tr((q,p,H)=>{const a=T(p,H);return [[a.u-9.4+1.2*q,0.85,a.v+1.55],[a.u-0.6,1.10,a.v-0.05]];},20.0,36,0.52),
     tr((q,p,H)=>{const a=T(p,H);return [[a.u+4+4*q,8.8,a.v+10.5],[a.u-3.5,0.4,a.v]];},20.0,40,0.48)];
   return [tr((q,p,H)=>labCam(H,[4,3,6]),11.9,45,1)];}
 /* planos entre labor y labor; id = la labor anterior */
@@ -3621,12 +3621,12 @@ function vMoveShots(id,D){const S=(w,hour,fov,f,x)=>Object.assign({w,hour,fov,f}
   const alley=(x0,x1,h,side,ht)=>q=>{const x=x0+(x1-x0)*q;return [[t.u+x,h,t.v+3.25*side+x*SLOPE],[t.u+x+11,ht===undefined?h+0.15:ht,t.v+3.1*side]];};
   const crane=(h0,h1)=>q=>{const e=q*q*(3-2*q);return [[t.u-6-3*q,h0+(h1-h0)*e,t.v+3.0],[t.u+12,h0*0.8+0.4*e,t.v+1.0]];};
   const drone=q=>[[t.u-62+44*q,15-8.6*q,t.v+30-19*q],[t.u+6*q,1.0,t.v+1.5]];
-  if(id==='ini')return [S(1,9.0,42,drone)];
+  if(id==='ini')return [S(0.40,9.4,42,drone),S(0.30,9.9,40,q=>[[t.u-7+2.4*q,0.50+0.25*q,t.v+1.9],[t.u+5+2.4*q,0.85,t.v+0.1]]),S(0.30,10.6,34,port(2.3,1.75,3.3,0.15))];
   if(id==='abono')return [
     S(0.40,12.2,26,q=>{const [H,e]=vSize(t);return [[t.u+0.62+0.10*q,H*0.80,t.v+0.78-0.30*q],[t.u+0.10,H*0.74,t.v+0.02]];}),
     S(0.32,11.0,48,alley(-5,-2.2,0.95,1,0.9)),S(0.28,18.8,45,crane(0.9,6.6))];
   if(id==='t1'||id==='poda'||id==='rg'||id==='h1')return [S(1,id==='poda'?16.8:10.5,34,port(2.2,1.7,2.6,0.25))];
-  if(id==='fr')return [S(1,19.4,40,q=>[[t.u-5.5+3.2*q,1.15,t.v+1.35],[t.u+7+3.2*q,1.25,t.v+0.2]])];
+  if(id==='fr')return [S(0.55,19.4,40,q=>[[t.u-5.5+3.2*q,1.15,t.v+1.35],[t.u+7+3.2*q,1.25,t.v+0.2]]),S(0.45,9.8,34,port(0.8,1.5,2.9,0.15))];
   if(id==='t2')return D>7?[S(0.5,10.2,34,port(0.9,1.6,2.7,0.15)),S(0.5,19.2,30,q=>{const [H]=vSize(t);return [[t.u-1.05,0.55+0.10*q,t.v+0.95-0.2*q],[t.u+0.02,H*0.86,t.v]];})]:[S(1,10.2,34,port(0.9,1.6,2.7,0.15))];
   if(id==='h2')return [S(1,12.5,40,alley(-4,-1,1.5,-1))];
   if(id==='tr')return [S(0.52,9.4,17,q=>[[t.u-46,2.6,t.v+2.7],[t.u+6-3*q,1.2,t.v+0.9]]),S(0.48,12.8,36,port(2.6,1.9,2.6,0.2))];
@@ -4304,7 +4304,7 @@ function videoTick(now){
   if(!VM.shots)vPlan();const SH=vShot(Math.max(0,t),tt,H);if(VM.shId!==undefined&&VM.shId!==SH.id&&!VM.paused){if(SH.id!=='fin'||VM.shId!=='fin')vCross();VM.lastHour=undefined;}VM.shId=SH.id;VM.crew=SH.crew;
   if(SH.doy&&H){S.doy=SH.doy;applyDate();}
   S.hour=SH.hour!==undefined?SH.hour:(tt>VEND?16.4:11.9);
-  if(tt>VEND){if(stDoy!==S.doy){ST=sunTimes(S.doy);stDoy=S.doy;}const tg=ST.set-0.62;S.hour=tg-1.7+1.7*smooth(VEND,58.5,tt);}
+  if(tt>VEND){if(stDoy!==S.doy){ST=sunTimes(S.doy);stDoy=S.doy;}const tg=ST.set-1.15;S.hour=tg-1.3+1.3*smooth(VEND,58.5,tt);}
   VM.endF=smooth(VEND,56,tt);applyTime();
   const p=SH.p,tg=SH.t;{const f=2*Math.atan(Math.tan(SH.fov*DEG/2)*Math.tan(vidFov()*DEG/2)/Math.tan(22.5*DEG))/DEG;if(Math.abs(camera.fov-f)>0.01){camera.fov=f;camera.updateProjectionMatrix();}}
   // v35.1: en vertical el plano se aleja un poco (para que el árbol del plano no quede cortado) y se ve algo más de cielo
