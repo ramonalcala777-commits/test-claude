@@ -2574,7 +2574,7 @@ const _bsp=new THREE.Sphere(new THREE.Vector3(),3);
 function bosqueTick(now){
   const cur=CH.cur;if(!cur||!cur.protos)return;if(BQ.set!==cur)bosqueSet(cur);
   const c=camera.position;LU.uCamP.value.copy(c);LU.uSunD.value.copy(SUNDIR);LU.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity);LU.uSkyC.value.copy(hemi.color).multiplyScalar(hemi.intensity*(1+1.2*skyU.uNight.value));LU.uGndC.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);IMP.u.uPx.value=PXK.value;IMP.u.uAirK.value=1-smooth(2.5,6,lastA);
-  const gk=GOV.k*(VM?1:1),r0=BQ.r0*gk,r1=BQ.r1*gk;BQ.uLR.value.set(r0,Math.min(3.5,r0*0.3),r1,Math.min(4,r1*0.12));const df=Math.min(1,Math.max(0,now-(BQ.tn||0))/330);BQ.tn=now;BQ.fk=(BQ.fk||0)+1;BQ.uAir.value=smooth(9,62,c.y);
+  const gk=GOV.k*(VM?1:1),r0=BQ.r0*gk*(cur.adult?0.88:1),r1=BQ.r1*gk;BQ.uLR.value.set(r0,Math.min(3.5,r0*0.3),r1,Math.min(4,r1*0.12));const df=Math.min(1,Math.max(0,now-(BQ.tn||0))/330);BQ.tn=now;BQ.fk=(BQ.fk||0)+1;BQ.uAir.value=smooth(9,62,c.y);
   const hid=XR.on?XR.t:null;if(hid!==BQ.hide){if(BQ.hide)IMP.a1.array[BQ.hide.i*4+3]=0;if(hid)IMP.a1.array[hid.i*4+3]=1;IMP.a1.needsUpdate=true;BQ.hide=hid;BQ.shDirty=true;}
   for(const s of SLOT){s[0].n=s[1].n=s[3].n=0;}
   const cand=BQ.cand;cand.length=0;if(c.y<r1+6)nearTrees(c.x,c.z,r1+0.5,t=>{if(t===hid)return;if(hid&&t.ext>0.9){const ax=hid.u-c.x,az=hid.v-c.z,L=ax*ax+az*az,q=clamp(((t.u-c.x)*ax+(t.v-c.z)*az)/Math.max(L,0.01),0,1);if(L<400&&(Math.hypot(c.x+ax*q-t.u,c.z+az*q-t.v)<t.ext+(q<0.85?0.5:-0.6)||Math.hypot(t.u-c.x,t.v-c.z)<t.ext+1.6))return;}const d=Math.sqrt((t.u-c.x)**2+(t.v-c.z)**2+(c.y-1.5)**2);if(d>r1)return;_bsp.center.set(t.u,t.h*0.5,t.v);_bsp.radius=Math.max(t.ext,t.h*0.5)+0.5;if(!_frus.intersectsSphere(_bsp))return;t._d=d;cand.push(t);});
