@@ -2949,7 +2949,7 @@ function leafOrder(c){let left=2;for(const S2 of SLOT){const s=S2[0];if(!s.n)con
 const _bsp=new THREE.Sphere(new THREE.Vector3(),3);
 function bosqueTick(now){
   const cur=CH.cur;if(!cur||!cur.protos)return;if(BQ.set!==cur)bosqueSet(cur);
-  const c=camera.position;LU.uCamP.value.copy(c);LU.uSunD.value.copy(SUNDIR);LU.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity);LU.uSkyC.value.copy(hemi.color).multiplyScalar(hemi.intensity*(1+1.2*skyU.uNight.value));LU.uGndC.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);IMP.u.uPx.value=PXK.value;IMP.u.uAirK.value=1-smooth(2.5,6,lastA);
+  const c=camera.position;LU.uCamP.value.copy(c);LU.uSunD.value.copy(SUNDIR);LU.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity);LU.uSkyC.value.copy(hemi.color).multiplyScalar(hemi.intensity*(1+(TL.on?3.4:1.2)*skyU.uNight.value));LU.uGndC.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);IMP.u.uPx.value=PXK.value;IMP.u.uAirK.value=1-smooth(2.5,6,lastA);
   const gk=GOV.k*(VM?1:1),r0=BQ.r0*gk*(cur.adult?0.80:1),r1=BQ.r1*gk;BQ.uLR.value.set(r0,Math.min(3.5,r0*0.3),r1,Math.min(4,r1*0.12));const df=Math.min(1,Math.max(0,now-(BQ.tn||0))/330);BQ.tn=now;BQ.fk=(BQ.fk||0)+1;BQ.uAir.value=smooth(9,62,c.y);
   const hid=XR.on?XR.t:null;if(hid!==BQ.hide){if(BQ.hide)IMP.a1.array[BQ.hide.i*4+3]=0;if(hid)IMP.a1.array[hid.i*4+3]=1;IMP.a1.needsUpdate=true;BQ.hide=hid;BQ.shDirty=true;}
   for(const s of SLOT){s[0].n=s[1].n=s[3].n=0;}
@@ -3283,7 +3283,7 @@ let FOGD=0.0042;const SUNDIR=new THREE.Vector3(0,1,0),SF=new THREE.Vector3();let
 // helada: mañanas despejadas de invierno y, más flojas, las de principios de abril (helada tardía sobre la flor)
 function frostUpd(){const d=S.doy,h=S.hour;const win=d>=300?smooth(318,345,d):1-smooth(40,78,d),late=smooth(88,95,d)*(1-smooth(104,112,d))*0.75;
   const morn=h<12?1-smooth(8.3,10.1,h):smooth(18.5,22.5,h),clear=1-smooth(0.3,0.75,S.clouds),wet=(typeof wxOn==='function'&&wxOn()&&S.wx!=='clear')?0.3:1;
-  U.uFrost.value=Math.max(win,late)*morn*clear*wet*(VM?0.8:1);}
+  U.uFrost.value=Math.max(win,TL.on?0:late)*morn*clear*wet*(VM?0.8:1);}
 function applyTime(){frostUpd();
   if(stDoy!==S.doy){ST=sunTimes(S.doy);stDoy=S.doy;}
   const {elev,az}=solar(S.hour,S.doy);SUNV=sunVec(elev,az);
@@ -3298,7 +3298,7 @@ function applyTime(){frostUpd();
   skyU.uWarm.value=warm*day;skyU.uNight.value=night;skyU.uCloud.value=cl;
   skyU.uCloudLit.value.copy(mixC(CS.cloudNight,mixC(CS.cloudLit,CS.cloudWarm,warm*0.6),day));skyU.uCloudShade.value.copy(mixC(CS.cloudNight,CS.cloudShade,day));
   if(elev>-2){sun.color.copy(sc);sun.intensity=2.1*smooth(-1,7,elev)*(1-0.62*cl)*(1-0.72*wxCloud());SUNDIR.copy(SUNV);}
-  else{sun.color.copy(CS.moon);sun.intensity=0.22;SUNDIR.set(-40,70,-50).normalize();}
+  else{sun.color.copy(CS.moon);sun.intensity=TL.on?0.62:0.22;SUNDIR.set(-40,70,-50).normalize();}
   hemi.color.copy(mixC(C('#26324f'),mixC(C('#bcd3ee'),C('#e6d6c4'),warm*0.55),day));if(HG.sky>0.001)hemi.color.lerp(C('#c9d0c6'),0.85*HG.sky*day);hemi.groundColor.copy(mixC(C('#161b22'),CS.ground,day));
   hemi.intensity=(0.14+0.36*day+0.3*cl*day)*(1-0.45*wd);sun.intensity*=(1-wd)*(1-0.7*fg);WX.hemi0=hemi.intensity;WX.night0=night;
   renderer.toneMappingExposure=Math.pow(2,S.expo)*(0.9+0.4*night);XRD.fc.copy(displayCol(hor.clone().multiplyScalar(0.93),renderer.toneMappingExposure));if(!XRD.k)scene.fog.color.copy(XRD.fc);FOGD=0.0038+0.0022*cl+0.002*warm*day+0.0012*winterHaze+0.0016*calima+0.0075*HG.sky*S.wxI;
@@ -6539,7 +6539,8 @@ async function tlGo(){
   document.body.classList.add('tlm');$('tl').hidden=false;tlUI('prep');const L=TL.L=tlList(TL.y),[W,H]=tlSize(),key=TL.view+W+'x'+H+(TL.zoom?'z'+TL.y:'');if(key!==TL.key){TL.key=key;TL.F.clear();}TL.W=W;TL.H=H;TL.c0=TL.c0||document.createElement('canvas');TL.c0.width=W;TL.c0.height=H;TL.x0=TL.c0.getContext('2d',{alpha:false});TL.x0.imageSmoothingQuality='high';const c=$('tlC');c.width=W;c.height=H;TL.x=c.getContext('2d',{alpha:false});TL.mp4=null;TL.stop=false;TL.t=0;
   TL.x.fillStyle='#0e1411';TL.x.fillRect(0,0,W,H);renderer.setPixelRatio(1);renderer.setSize(W,H,false);
   try{TL.wl=await navigator.wakeLock.request('screen');}catch(e){}
-  const t0=performance.now();let done=0;TL.ms=0;TL.pn=[];
+  const t0=performance.now();let done=0;TL.ms=0;TL.pn=[];TL.E=tlEnd(TL.y);if(TL.snd&&TL.abk!==TL.E)TL.sp=tlScore().catch(e=>{console.error(e);TL.err='sonido: '+(e&&e.message||e);return null;}); // la música se va haciendo a la vez
+
   try{if(TL.y>=2031){if(!BQ.sir)sirLoad();for(let k=0;k<200&&BQ.sir===1;k++)await new Promise(r=>setTimeout(r,100));}
     for(let i=0;i<L.length;i++){const s=L[i];if(!TL.F.has(s.k)){if(!await tlShot(s)||TL.stop)break;const f=TL.F.get(s.k);TL.x.globalAlpha=1;TL.x.drawImage(TL.c0,0,0);tlRain(TL.x,W,H,s.P*TLS,TL.w);tlText(TL.x,W,H,s.y,s.d,f.h,s.P/tlEnd(TL.y),1);await tlYield();}
       done=i+1;const p=Math.round(100*done/L.length),re=TL.ms*(L.length-done)/1000;$('tlP').style.width=p+'%';$('tlT').textContent='Preparando… '+p+' %'+(done>8&&re>4?' · quedan '+(re<60?Math.max(5,Math.round(re/5)*5)+' s':Math.floor(Math.round(re/10)/6)+' min '+(Math.round(re/10)%6*10)+' s'):'');if(TL.stop)break;}
@@ -6548,7 +6549,7 @@ async function tlGo(){
   await Promise.all(TL.pn);TL.pn=[];for(let i=0;i<done;i++)if(!TL.F.has(L[i].k))done=i;TL.took=performance.now()-t0;try{TL.wl&&TL.wl.release();}catch(e){}TL.wl=null;
   if(TL.stop)return tlExit();
   if(done<L.length){if(done<TLN*1.5){tlExit();return;}TL.L=L.slice(0,done);}TL.E=TL.L[TL.L.length-1].P;
-  tlHts();if(TL.snd){$('tlT').textContent='Poniendo la música…';if(TL.abk!==TL.E)try{TL.ab=await tlScore();TL.abk=TL.E;}catch(e){console.error(e);TL.ab=null;TL.err='sonido: '+(e&&e.message||e);}if(TL.stop)return tlExit();}else{TL.ab=null;TL.abk=0;}
+  tlHts();if(TL.snd){$('tlT').textContent='Poniendo la música…';if(TL.abk!==TL.E){TL.ab=TL.E===tlEnd(TL.y)?await TL.sp:await tlScore().catch(()=>null);TL.abk=TL.ab?TL.E:0;}if(TL.stop)return tlExit();}else{TL.ab=null;TL.abk=0;}
   tlPlay(0);}
 // la altura sube siempre (menos en la poda de enero de 2026) y acaba en la misma cifra que da la ficha del árbol
 function tlHts(){let m=1e9;for(let i=TL.L.length-1;i>=0;i--){const s=TL.L[i],f=TL.F.get(s.k);if(s.y===2026&&s.d<15&&TL.F.get(TL.L[Math.min(i+1,TL.L.length-1)].k).h<f.h-0.1)m=1e9;m=Math.min(m,f.h);f.s=m;}}
@@ -6624,7 +6625,7 @@ async function tlSave(){
 async function tlOut(){const nm=tlName();if(tlShare()){try{await navigator.share({files:[new File([TL.mp4],nm,{type:TL.mp4.type})]});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(TL.mp4);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}
 async function tlMp4(pr){
-  if(!window.VideoEncoder||!window.VideoFrame)return null;const W=TL.W,H=TL.H,fps=30,N=Math.round(tlDur()*fps),br=Math.round(Math.min(W*H>1.5e6?9e6:5e6,480e6/tlDur()));let cfg=null;
+  if(!window.VideoEncoder||!window.VideoFrame)return null;const W=TL.W,H=TL.H,fps=30,N=Math.round(tlDur()*fps),br=Math.round(Math.min(W*H>1.5e6?9e6:5e6,430e6/tlDur()));let cfg=null;
   for(const codec of ['avc1.640028','avc1.4d0028','avc1.42e028','avc1.42001f'])for(const hw of ['no-preference','prefer-software']){if(cfg)break;const c={codec,width:W,height:H,bitrate:br,framerate:fps,hardwareAcceleration:hw,avc:{format:'avc'}};try{const r=await VideoEncoder.isConfigSupported(c);if(r&&r.supported)cfg=c;}catch(e){}}
   if(!cfg)return null;let desc=null,err=null;const ch=[],c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{alpha:false});
   let au=null;if(TL.ab){au=await tlAac(TL.ab);if(!au)return null;}
