@@ -6469,7 +6469,7 @@ Object.assign(TL,{log:[],view:'arbol',y:2031,F:new Map(),key:'',st:'',stop:false
 const tlList=y=>{const L=[];for(let a=2025;a<=y;a++)for(const d of TLD){if(a===y&&d>TLE)break;L.push({y:a,d,k:a+'|'+d});}return L;};
 const tlLen=y=>tlList(y).length*TLS/TLD.length+TLH;
 const tlTree=()=>TREES[51];
-const tlYield=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r();}};requestAnimationFrame(f);setTimeout(f,document.hidden?0:150);});
+const tlYield=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r();}};requestAnimationFrame(f);setTimeout(f,document.hidden?0:40);});
 function tlReady(){return !CH.ab&&!CH.pb&&!UPD.t&&BQ.set===CH.cur&&!BQ.bake.length&&!GRV.bake.length&&!FADE.list.length&&(S.year<2031||BQ.sir!==1);}
 function tlPose(){const v=TLV[TL.view],t=tlTree(),port=TL.H>TL.W;tween=null;camera.position.set(...v.p(t));controls.target.set(...v.t(t));const f=port?v.fp:v.f;if(camera.fov!==f||camera.aspect!==TL.W/TL.H){camera.fov=f;camera.aspect=TL.W/TL.H;camera.updateProjectionMatrix();}}
 // hasta 2030 cada tamaño hay que fabricarlo: el estirón de primavera se reparte en cinco pasos
