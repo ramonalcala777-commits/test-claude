@@ -76,7 +76,7 @@ body.fotom #panel,body.fotom #toggle,body.fotom #miniWrap,body.fotom #card,body.
 #tlSet{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,9,.55)}#tlSet[hidden],#tl[hidden],.tlb[hidden]{display:none!important}
 .tls{box-sizing:border-box;width:min(430px,100%);max-height:100%;overflow:auto;padding:20px;border-radius:16px;background:rgba(22,30,25,.97);color:#f3efe2}.tls h2{margin:0;font-size:22px;letter-spacing:0;text-transform:none;color:#f3efe2}.tlp{margin:6px 0 0;font-size:14px;line-height:1.45;color:rgba(243,239,226,.8)}
 .tlr{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 6px;font-size:15px;font-weight:600}.tlr output{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.tls input[type=range]{width:100%;min-height:36px}#tlV{display:flex;gap:6px}#tlV .btn{flex:1;min-height:44px;padding:6px 4px}#tlV .btn[aria-pressed="true"]{background:#f3efe2;color:#1b221d}
-.tla{display:flex;gap:8px;margin-top:18px}.tla .btn{flex:1;min-height:46px}.tls .btn.go,.tlb .btn.go{background:#b9d67a;color:#16211a;font-weight:600}
+.tla{display:flex;gap:8px;margin-top:18px}.tlm1{display:none}@media (pointer:coarse) and (orientation:portrait){.tlm1{display:inline}}.tla .btn{flex:1;min-height:46px}.tls .btn.go,.tlb .btn.go{background:#b9d67a;color:#16211a;font-weight:600}
 #tl{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;background:#0e1411;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) calc(10px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);touch-action:manipulation}.tlv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#tlC{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
 .tlb{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:min(940px,100%);margin:0 auto;padding:10px 12px 0;color:#f3efe2;font-size:14px}.tlb .btn{min-height:44px;padding:8px 14px;white-space:nowrap}.tlb .ftl{flex:1}.tlb input{flex:1;min-width:90px;min-height:44px}#tlX{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));min-width:44px;min-height:44px}
 @media (max-width:620px){#tlPlayB{flex-wrap:wrap}#tlPlayB input{flex:1 1 60%}#tlPlayB #tlCh,#tlPlayB #tlW,#tlPlayB #tlSv{flex:1 1 auto;padding:8px 8px;font-size:13px}}
@@ -248,7 +248,7 @@ body.vmode #miniWrap{display:none}
   <div id="tlSet" hidden role="dialog" aria-modal="true" aria-labelledby="tlH"><div class="tls"><h2 id="tlH">Time lapse</h2><p class="tlp">Desde que se plantó, en enero de 2025, hasta el año que elijas.</p>
     <div class="tlr"><label for="tlY">Hasta el año</label><output id="tlYo">2031</output></div><input type="range" id="tlY" min="2026" max="2035" step="1" value="2031">
     <div class="tlr"><span>Desde dónde se ve</span></div><div class="segm" id="tlV" role="group" aria-label="Desde dónde se ve"><button class="btn" type="button" data-v="arbol">Un árbol</button><button class="btn" type="button" data-v="calle">La calle</button><button class="btn" type="button" data-v="aire">Desde el aire</button></div>
-    <p class="tlp" id="tlN"></p><p class="tlp">Antes de empezar se prepara; deja esta página a la vista mientras tanto.</p><div class="tla"><button class="btn" id="tlCx" type="button">Cancelar</button><button class="btn go" id="tlGo" type="button">Empezar</button></div></div></div>
+    <p class="tlp" id="tlN"></p><p class="tlp">Antes de empezar se prepara; deja esta página a la vista mientras tanto.<span class="tlm1"> Para que salga apaisado, gira el móvil antes de darle a empezar.</span></p><div class="tla"><button class="btn" id="tlCx" type="button">Cancelar</button><button class="btn go" id="tlGo" type="button">Empezar</button></div></div></div>
   <div id="tl" hidden><div class="tlv"><canvas id="tlC" aria-label="Time lapse de la finca"></canvas></div><button class="btn" id="tlX" type="button" aria-label="Salir del time lapse">✕</button>
     <div class="tlb" id="tlPrep"><div class="ftl"><b id="tlT" role="status">Preparando…</b><span><i id="tlP"></i></span></div><button class="btn" id="tlStop" type="button">Cancelar</button></div>
     <div class="tlb" id="tlSaveB" hidden><div class="ftl"><b id="tlSt" role="status">Haciendo el vídeo…</b><span><i id="tlSp"></i></span></div><button class="btn" id="tlSx" type="button">Cancelar</button></div>
@@ -2220,7 +2220,7 @@ function* buildChunkGen(cell,A){
 
 function buildAssets(A){const g=buildAssetsGen(A);let r;do{r=g.next();}while(!r.done);return r.value;}
 function ensureAssets(A){const k=A.toFixed(2)+'|'+S.year+(unprunedNow()?'|np':'')+(S.year===2031&&!sirYr()?'|jv':'');let a=CH.assets.get(k);
-  if(!a&&CH.cur&&!VM&&!window.__syncBuild){if(!CH.ab||CH.ab.q!==S.quality)CH.ab={k,q:S.quality,gen:buildAssetsGen(A)};const t0=performance.now();let r;do{r=CH.ab.gen.next();}while(!r.done&&performance.now()-t0<(TL.on?40:6));CH.abBusy=performance.now()-t0>5;
+  if(!a&&CH.cur&&!VM&&!window.__syncBuild){if(!CH.ab||CH.ab.q!==S.quality)CH.ab={k,q:S.quality,gen:buildAssetsGen(A)};const t0=performance.now();let r;do{r=CH.ab.gen.next();}while(!r.done&&performance.now()-t0<(TL.on?90:6));CH.abBusy=performance.now()-t0>5;
     if(!r.done)return CH.cur;const kb=CH.ab.k;CH.ab=null;a=r.value;CH.assets.set(kb,a);a.fresh=true;if(kb!==k){CH.cur=a;CH.dirtyRings=true;return a;}}
   if(!a){CH.ab=null;a=buildAssets(A);CH.assets.set(k,a);a.fresh=true;}
   if(a.fresh){a.fresh=false;
@@ -6463,7 +6463,7 @@ addEventListener('resize',()=>{if(FT.on||FT.wait)ftStop();});
 
 /* ========== v46: TIME LAPSE. De enero de 2025 al año que se elija, siempre desde el mismo sitio.
    Primero se prepara (una imagen por cada fecha, con la finca ya terminada de cambiar) y luego se ve sin un solo tirón, fundiendo una imagen con la siguiente. ========== */
-const TLV={arbol:{n:'Un árbol',p:t=>[t.u+5.3,1.62,t.v+3.7],t:t=>[t.u-0.35,1.72,t.v-0.25],f:44,fp:58},calle:{n:'La calle',p:()=>[-17,1.75,3.25],t:()=>[4,1.55,3.05],f:48,fp:66},aire:{n:'Desde el aire',p:()=>[-31,17,30],t:()=>[1,0,-3],f:46,fp:64}};
+const TLV={arbol:{n:'Un árbol',p:t=>[t.u+5.3,1.62,t.v+3.7],t:t=>[t.u-0.35,1.72,t.v-0.25],f:44,fp:58},calle:{n:'La calle',p:()=>[-17,1.75,3.25],t:()=>[4,1.55,3.05],f:48,fp:66,h:14.6},aire:{n:'Desde el aire',p:()=>[-31,17,30],t:()=>[1,0,-3],f:46,fp:64}};
 const TLD=TOUCHDEV?[12,60,92,104,118,134,156,190,250,290,312,338]:[10,42,74,92,102,112,124,138,156,178,206,250,282,300,316,340],TLE=250,TLS=4,TLH=2.6; // fechas de cada año; el último acaba con el árbol lleno
 Object.assign(TL,{log:[],view:'arbol',y:2031,F:new Map(),key:'',st:'',stop:false});
 const tlList=y=>{const L=[];for(let a=2025;a<=y;a++)for(const d of TLD){if(a===y&&d>TLE)break;L.push({y:a,d,k:a+'|'+d});}return L;};
@@ -6474,7 +6474,7 @@ function tlReady(){return !CH.ab&&!CH.pb&&!UPD.t&&BQ.set===CH.cur&&!BQ.bake.leng
 function tlPose(){const v=TLV[TL.view],t=tlTree(),port=TL.H>TL.W;tween=null;camera.position.set(...v.p(t));controls.target.set(...v.t(t));const f=port?v.fp:v.f;if(camera.fov!==f||camera.aspect!==TL.W/TL.H){camera.fov=f;camera.aspect=TL.W/TL.H;camera.updateProjectionMatrix();}}
 // hasta 2030 cada tamaño hay que fabricarlo: el estirón de primavera se reparte en cinco pasos
 const tlAge=d=>d<107?80:d<131?116:d;
-function tlDate(s){const yr=S.year!==s.y;S.year=s.y;TL.A=quantA(ageOf(s.y,s.y>2030?s.d:tlAge(s.d)));S.hour=9.4+(tzOf(s.d)===2?1:0);S.clouds=0.24+0.14*Math.cos((s.d-15)/365*6.283);S.riego=s.d<RIEGO0||s.d>=RIEGO1?'seco':'humedo';if(yr)buildField();setDoy(s.d,{force:true});applyRiego();}
+function tlDate(s){const yr=S.year!==s.y;S.year=s.y;TL.A=quantA(ageOf(s.y,s.y>2030?s.d:tlAge(s.d)));S.hour=(TLV[TL.view].h||9.4)+(tzOf(s.d)===2?1:0);S.clouds=0.24+0.14*Math.cos((s.d-15)/365*6.283);S.riego=s.d<RIEGO0||s.d>=RIEGO1?'seco':'humedo';if(yr)buildField();setDoy(s.d,{force:true});applyRiego();}
 /* una fecha: se espera a que esté todo (árboles, hierba, fotos lejanas y sombras) y se guarda la imagen */
 async function tlShot(s,i){
   const w0=performance.now();tlDate(s);TC.nr=true;let q=w0,qa=0,qc=0,qn=0,ql=w0;try{for(let n=0;n<3000;n++){TL.T+=16.7;tlPose();U.uTime.value=TL.u0+i*0.45;const ab=!!CH.ab,pb=!!CH.pb;frameIn(TL.T);{const z=performance.now();if(ab||CH.ab)qa+=z-ql;else if(pb||CH.pb)qc+=z-ql;ql=z;qn=n;}if(n>5&&tlReady())break;if(performance.now()-q>45){await tlYield();if(TL.stop)return false;q=performance.now();}if(performance.now()-w0>40000)break;}}finally{TC.nr=false;}
@@ -6550,7 +6550,7 @@ async function tlSave(){
 async function tlOut(){const nm=tlName();if(tlShare()){try{await navigator.share({files:[new File([TL.mp4],nm,{type:TL.mp4.type})]});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(TL.mp4);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}
 async function tlMp4(pr){
-  if(!window.VideoEncoder||!window.VideoFrame)return null;const W=TL.W,H=TL.H,fps=30,N=Math.round(tlDur()*fps),br=W*H>1.5e6?14e6:7e6;let cfg=null;
+  if(!window.VideoEncoder||!window.VideoFrame)return null;const W=TL.W,H=TL.H,fps=30,N=Math.round(tlDur()*fps),br=Math.round(Math.min(W*H>1.5e6?9e6:5e6,380e6/tlDur()));let cfg=null;
   for(const codec of ['avc1.640028','avc1.4d0028','avc1.42e028','avc1.42001f'])for(const hw of ['no-preference','prefer-software']){if(cfg)break;const c={codec,width:W,height:H,bitrate:br,framerate:fps,hardwareAcceleration:hw,avc:{format:'avc'}};try{const r=await VideoEncoder.isConfigSupported(c);if(r&&r.supported)cfg=c;}catch(e){}}
   if(!cfg)return null;let desc=null,err=null;const ch=[],c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{alpha:false});
   const en=new VideoEncoder({output:(k,m)=>{const u=new Uint8Array(k.byteLength);k.copyTo(u);ch.push({u,t:k.timestamp,key:k.type==='key'});if(m&&m.decoderConfig&&m.decoderConfig.description){const q=m.decoderConfig.description;desc=q instanceof ArrayBuffer?new Uint8Array(q.slice(0)):new Uint8Array(q.buffer.slice(q.byteOffset,q.byteOffset+q.byteLength));}},error:e=>{err=e;}});
