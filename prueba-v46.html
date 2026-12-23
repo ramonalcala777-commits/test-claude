@@ -2055,6 +2055,7 @@ const LM=(()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const k of CH.cells.values()){a
   return {a,c,nx,nz,data,tex,off:{value:new THREE.Vector4(a,c,nx,nz)}};})();
 function updLineMask(){LM.data.fill(0);for(const ch of CH.active.values()){const c=CH.cells.get(ch.key);if(!c)continue;const i=((c.gz-LM.c)*LM.nx+(c.gx-LM.a))*4;if(i>=0&&i<LM.data.length)LM.data[i]=255;}LM.tex.needsUpdate=true;}
 const quantA=A=>Math.round(A*100)/100;
+const sirYr=()=>S.year>2031||S.year===2031&&!(TL.on&&S.doy<108);
 function aqNow(){if(TL.A!==null)return TL.A;if(VM){const VS=vstepsOf(S.year);let si=0;for(let i=0;i<VS.length;i++)if(S.doy>=VS[i])si=i;return quantA(ageOf(S.year,VS[si]));}const aY=ageOf(S.year,258);if(aY>=6.5)return quantA(aY); // v35: árbol adulto: misma forma todo el año (cambiar de fase no rehace los árboles)
   const st=S.yearPlay?0.1:0.02;return quantA(Math.round(ageOf(S.year,S.doy)/st)*st);}
 const sigOf=A=>A.toFixed(2)+'|'+S.year+'|'+S.quality+(CH.cur&&CH.cur.id?'|'+CH.cur.id:'')+(unprunedNow()?'|np':'');
@@ -2218,7 +2219,7 @@ function* buildChunkGen(cell,A){
 }
 
 function buildAssets(A){const g=buildAssetsGen(A);let r;do{r=g.next();}while(!r.done);return r.value;}
-function ensureAssets(A){const k=A.toFixed(2)+'|'+S.year+(unprunedNow()?'|np':'');let a=CH.assets.get(k);
+function ensureAssets(A){const k=A.toFixed(2)+'|'+S.year+(unprunedNow()?'|np':'')+(S.year===2031&&!sirYr()?'|jv':'');let a=CH.assets.get(k);
   if(!a&&CH.cur&&!VM&&!window.__syncBuild){if(!CH.ab||CH.ab.q!==S.quality)CH.ab={k,q:S.quality,gen:buildAssetsGen(A)};const t0=performance.now();let r;do{r=CH.ab.gen.next();}while(!r.done&&performance.now()-t0<(TL.on?40:6));CH.abBusy=performance.now()-t0>5;
     if(!r.done)return CH.cur;const kb=CH.ab.k;CH.ab=null;a=r.value;CH.assets.set(kb,a);a.fresh=true;if(kb!==k){CH.cur=a;CH.dirtyRings=true;return a;}}
   if(!a){CH.ab=null;a=buildAssets(A);CH.assets.set(k,a);a.fresh=true;}
@@ -2807,7 +2808,7 @@ function woodRound(g,lim){const pa=g.attributes.position.array,na=g.attributes.n
 let SIRP=null;
 /* sustituye a las siluetas antiguas: prepara las formas de un año/fecha */
 function* buildAssetsGen(A){
-  const adult=S.year>=2031&&BQ.sir===2,set={id:adult?'S'+S.year:'g'+(BQ.nid=(BQ.nid||0)+1),A,year:S.year,adult,protos:[],variants:[],lite:[],vfr:[],lfr:[],farGeo:{dispose(){if(!set.adult)protoDispose(set);}}};
+  const adult=sirYr()&&BQ.sir===2,set={id:adult?'S'+S.year:'g'+(BQ.nid=(BQ.nid||0)+1),A,year:S.year,adult,protos:[],variants:[],lite:[],vfr:[],lfr:[],farGeo:{dispose(){if(!set.adult)protoDispose(set);}}};
   if(adult){if(!SIRP)SIRP=[];for(let v=0;v<SIRV.length;v++){if(!SIRP[v]){SIRP[v]=sirProto(v);yield;}}set.protos=SIRP;const hs=heroScale(A);set.sw=hs[0];set.sh=hs[1];}
   else{for(let v=0;v<BQ.NF+BQ.NM;v++){const m=v>=BQ.NF;set.protos.push(yield* protoGenG(1000+(m?SEEDM[v-BQ.NF]:SEEDF[v])*17,A,m));yield;}set.sw=set.sh=1;}
   let ex=0,ez=0,H=0;const F=set.protos.filter(p=>!p.male);F.forEach(p=>{ex+=p.ext/F.length;ez+=p.extZ/F.length;H+=p.H/F.length;});
@@ -2925,7 +2926,7 @@ function protFar(){if(!PFAR.on){PFAR.on=true;PFAR.m.material=MAT.prot;PFAR.s.mat
   if(R>0)nearTrees(c.x,c.z,R,t=>{if(n>=PFAR.n||CH.active.has(t.ck))return;if((t.u-c.x)**2+(t.v-c.z)**2>R*R)return;_hm.makeScale(pw,1,pw).setPosition(t.u,0,t.v);PFAR.m.setMatrixAt(n,_hm);if(st){_hm.makeRotationY(t.rot).setPosition(t.u,0,t.v);PFAR.s.setMatrixAt(n,_hm);}n++;});
   PFAR.m.count=n;PFAR.s.count=st?n:0;PFAR.m.instanceMatrix.needsUpdate=true;PFAR.s.instanceMatrix.needsUpdate=true;}
 const _hm=new THREE.Matrix4();
-function protW(){if(BQ.set&&!BQ.set.adult&&S.year<2031){if(BQ.set.pw===undefined){let m=0;BQ.set.protos.forEach(p=>{const w=p.lod[0].wood.attributes.position;for(let k=0;k<w.count;k++){const y=w.getY(k);if(y>0.05&&y<0.62)m=Math.max(m,Math.hypot(w.getX(k),w.getZ(k)));}});BQ.set.pw=Math.max(1,(m*1.06+0.006)/0.05);}return BQ.set.pw;}const a=S.year>=2031&&BQ.sir===2;if(a)sirTrunk(BQ.data); // según el año pedido, no el árbol que aún está en pantalla: si no, al cambiar de año quedaban protectores del ancho anterior
+function protW(){if(BQ.set&&!BQ.set.adult&&!sirYr()){if(BQ.set.pw===undefined){let m=0;BQ.set.protos.forEach(p=>{const w=p.lod[0].wood.attributes.position;for(let k=0;k<w.count;k++){const y=w.getY(k);if(y>0.05&&y<0.62)m=Math.max(m,Math.hypot(w.getX(k),w.getZ(k)));}});BQ.set.pw=Math.max(1,(m*1.06+0.006)/0.05);}return BQ.set.pw;}const a=sirYr()&&BQ.sir===2;if(a)sirTrunk(BQ.data); // según el año pedido, no el árbol que aún está en pantalla: si no, al cambiar de año quedaban protectores del ancho anterior
   return Math.max(1,((a?BQ.data.tr*(BQ.set&&BQ.set.adult?BQ.set.sw:heroScale(lastA)[0]):growth(lastA).trunkR)*1.12+0.014)/0.05);}
 /* hojas del árbol más cercano de cada forma, de delante hacia atrás: lo tapado no se llega a pintar (misma imagen, casi la mitad de trabajo).
    Solo se reordena cuando la cámara se ha movido un poco respecto al árbol, y dos formas por fotograma como mucho. */
@@ -6464,22 +6465,24 @@ addEventListener('resize',()=>{if(FT.on||FT.wait)ftStop();});
    Primero se prepara (una imagen por cada fecha, con la finca ya terminada de cambiar) y luego se ve sin un solo tirón, fundiendo una imagen con la siguiente. ========== */
 const TLV={arbol:{n:'Un árbol',p:t=>[t.u+5.3,1.62,t.v+3.7],t:t=>[t.u-0.35,1.72,t.v-0.25],f:44,fp:58},calle:{n:'La calle',p:()=>[-17,1.75,3.25],t:()=>[4,1.55,3.05],f:48,fp:66},aire:{n:'Desde el aire',p:()=>[-31,17,30],t:()=>[1,0,-3],f:46,fp:64}};
 const TLD=TOUCHDEV?[12,60,92,104,118,134,156,190,250,290,312,338]:[10,42,74,92,102,112,124,138,156,178,206,250,282,300,316,340],TLE=250,TLS=4,TLH=2.6; // fechas de cada año; el último acaba con el árbol lleno
-Object.assign(TL,{view:'arbol',y:2031,F:new Map(),key:'',st:'',stop:false});
+Object.assign(TL,{log:[],view:'arbol',y:2031,F:new Map(),key:'',st:'',stop:false});
 const tlList=y=>{const L=[];for(let a=2025;a<=y;a++)for(const d of TLD){if(a===y&&d>TLE)break;L.push({y:a,d,k:a+'|'+d});}return L;};
 const tlLen=y=>tlList(y).length*TLS/TLD.length+TLH;
 const tlTree=()=>TREES[51];
 const tlYield=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r();}};requestAnimationFrame(f);setTimeout(f,document.hidden?0:150);});
 function tlReady(){return !CH.ab&&!CH.pb&&!UPD.t&&BQ.set===CH.cur&&!BQ.bake.length&&!GRV.bake.length&&!FADE.list.length&&(S.year<2031||BQ.sir!==1);}
 function tlPose(){const v=TLV[TL.view],t=tlTree(),port=TL.H>TL.W;tween=null;camera.position.set(...v.p(t));controls.target.set(...v.t(t));const f=port?v.fp:v.f;if(camera.fov!==f||camera.aspect!==TL.W/TL.H){camera.fov=f;camera.aspect=TL.W/TL.H;camera.updateProjectionMatrix();}}
-function tlDate(s){const yr=S.year!==s.y;S.year=s.y;TL.A=quantA(ageOf(s.y,s.d));S.hour=9.4+(tzOf(s.d)===2?1:0);S.clouds=0.24+0.14*Math.cos((s.d-15)/365*6.283);S.riego=s.d<RIEGO0||s.d>=RIEGO1?'seco':'humedo';if(yr)buildField();setDoy(s.d,{force:true});applyRiego();}
+// hasta 2030 cada tamaño hay que fabricarlo: el estirón de primavera se reparte en cinco pasos
+const tlAge=d=>d<107?80:d<131?116:d;
+function tlDate(s){const yr=S.year!==s.y;S.year=s.y;TL.A=quantA(ageOf(s.y,s.y>2030?s.d:tlAge(s.d)));S.hour=9.4+(tzOf(s.d)===2?1:0);S.clouds=0.24+0.14*Math.cos((s.d-15)/365*6.283);S.riego=s.d<RIEGO0||s.d>=RIEGO1?'seco':'humedo';if(yr)buildField();setDoy(s.d,{force:true});applyRiego();}
 /* una fecha: se espera a que esté todo (árboles, hierba, fotos lejanas y sombras) y se guarda la imagen */
 async function tlShot(s,i){
-  tlDate(s);TC.nr=true;const w0=performance.now();let q=w0;try{for(let n=0;n<3000;n++){TL.T+=16.7;tlPose();U.uTime.value=TL.u0+i*0.45;frameIn(TL.T);if(n>5&&tlReady())break;if(performance.now()-q>45){await tlYield();if(TL.stop)return false;q=performance.now();}if(performance.now()-w0>40000)break;}}finally{TC.nr=false;}
-  TL.T+=200;BQ.shDirty=true;SHT.cool=0;CLD.key='';tlPose();U.uTime.value=TL.u0+i*0.45;frameIn(TL.T);
+  const w0=performance.now();tlDate(s);TC.nr=true;let q=w0,qa=0,qc=0,qn=0,ql=w0;try{for(let n=0;n<3000;n++){TL.T+=16.7;tlPose();U.uTime.value=TL.u0+i*0.45;const ab=!!CH.ab,pb=!!CH.pb;frameIn(TL.T);{const z=performance.now();if(ab||CH.ab)qa+=z-ql;else if(pb||CH.pb)qc+=z-ql;ql=z;qn=n;}if(n>5&&tlReady())break;if(performance.now()-q>45){await tlYield();if(TL.stop)return false;q=performance.now();}if(performance.now()-w0>40000)break;}}finally{TC.nr=false;}
+  const w1=performance.now();TL.T+=200;BQ.shDirty=true;SHT.cool=0;CLD.key='';tlPose();U.uTime.value=TL.u0+i*0.45;frameIn(TL.T);
   const x=TL.x0,N=TOUCHDEV?3:4;x.globalAlpha=1;
   for(let k=0;k<N;k++){camera.setViewOffset(TL.W,TL.H,ftH(k+1,2)-0.5,ftH(k+1,3)-0.5,TL.W,TL.H);camera.updateMatrixWorld();renderer.render(scene,camera);x.globalAlpha=1/(k+1);x.drawImage(renderer.domElement,0,0,TL.W,TL.H);}
-  camera.clearViewOffset();x.globalAlpha=1;
-  const b=await new Promise(r=>TL.c0.toBlob(r,'image/jpeg',TOUCHDEV?0.88:0.9));if(!b)throw new Error('sin memoria');const t=tlTree();TL.F.set(s.k,{b,h:t.h});TL.ms=TL.ms?TL.ms*0.85+0.15*(performance.now()-w0):performance.now()-w0;return true;}
+  camera.clearViewOffset();x.globalAlpha=1;const w2=performance.now();
+  const b=await new Promise(r=>TL.c0.toBlob(r,'image/jpeg',TOUCHDEV?0.88:0.9));if(!b)throw new Error('sin memoria');const t=tlTree();TL.F.set(s.k,{b,h:t.h});TL.log.push([s.k,w1-w0,qa,qc,qn,w2-w1,performance.now()-w2].map(v=>typeof v==='number'?Math.round(v):v));TL.ms=TL.ms?TL.ms*0.85+0.15*(performance.now()-w0):performance.now()-w0;return true;}
 function tlSize(){const p=innerHeight>innerWidth*1.05,L=TOUCHDEV?1280:1920,s=TOUCHDEV?720:1080;return p?[s,L]:[L,s];}
 function tlOpen(){if(TL.on||VM||FT.on)return;if(XR.on||OG.on)return;$('tlSet').hidden=false;$('tlY').value=TL.y;tlForm();$('tlGo').focus({preventScroll:true});}
 function tlForm(){TL.y=+$('tlY').value;$('tlYo').textContent=TL.y;document.querySelectorAll('#tlV button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===TL.view)));$('tlN').textContent='De enero de 2025 a septiembre de '+TL.y+'. Dura unos '+Math.round(tlLen(TL.y))+' segundos.';}
@@ -6498,7 +6501,9 @@ async function tlGo(){
   TL.took=performance.now()-t0;try{TL.wl&&TL.wl.release();}catch(e){}TL.wl=null;
   if(TL.stop)return tlExit();
   if(done<L.length){if(done<TLD.length){tlExit();return;}TL.L=L.slice(0,done);}
-  tlPlay(0);}
+  tlHts();tlPlay(0);}
+// la altura sube siempre (menos en la poda de enero de 2026) y acaba en la misma cifra que da la ficha del árbol
+function tlHts(){let m=1e9;for(let i=TL.L.length-1;i>=0;i--){const s=TL.L[i],f=TL.F.get(s.k);if(s.y===2026&&s.d<15)m=1e9;m=Math.min(m,f.h);f.s=m;}}
 /* ---- rótulos: van dibujados en la imagen, así salen también en el vídeo guardado ---- */
 const tlEase=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
 function tlText(x,W,H,y,d,h,p,a){
@@ -6507,7 +6512,7 @@ function tlText(x,W,H,y,d,h,p,a){
   x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle='#f3efe2';const by=H-118*k;x.font=F(700,148);x.fillText(String(y),m-6*k,by);const yw=x.measureText(String(y)).width;
   const [,mo]=dayMonth(d);x.font=F(600,40);x.fillText(MESL[mo][0].toUpperCase()+MESL[mo].slice(1),m+yw+22*k,by-4*k);
   if(y>TODAY.y){x.font=F(600,27);const s='Previsión',w=x.measureText(s).width,bx=m+yw+22*k,bh=42*k,yy=by-100*k;x.fillStyle='#b9d67a';x.beginPath();const r=9*k,ww=w+28*k;x.moveTo(bx+r,yy);x.arcTo(bx+ww,yy,bx+ww,yy+bh,r);x.arcTo(bx+ww,yy+bh,bx,yy+bh,r);x.arcTo(bx,yy+bh,bx,yy,r);x.arcTo(bx,yy,bx+ww,yy,r);x.fill();x.fillStyle='#16211a';x.fillText(s,bx+14*k,yy+30*k);}
-  x.fillStyle='#f3efe2';x.textAlign='right';x.font=F(700,76);x.fillText(fmt(h,1)+' m',W-m,by);x.font=F(500,30);x.fillStyle='rgba(243,239,226,.86)';x.fillText('Altura del árbol',W-m,by-84*k);
+  x.fillStyle='#f3efe2';x.textAlign='right';x.font=F(700,76);x.fillText('≈ '+fmt(h,1)+' m',W-m,by);x.font=F(500,30);x.fillStyle='rgba(243,239,226,.86)';x.fillText('Altura del árbol',W-m,by-84*k);
   x.textAlign='left';x.font=F(600,30);x.fillStyle='#f3efe2';x.fillText('Finca Casa de Arriba «La Vega»',m,62*k);
   const w=W-2*m,yy=H-66*k;x.fillStyle='rgba(243,239,226,.26)';x.fillRect(m,yy,w,6*k);x.fillStyle='#b9d67a';x.fillRect(m,yy,w*clamp(p,0,1),6*k);
   const n=TL.L.length-1;TL.L.forEach((s,i)=>{if(i===0||TL.L[i-1].y!==s.y){const u=m+w*i/n;x.fillStyle='rgba(243,239,226,.75)';x.fillRect(u-1*k,yy-5*k,2.5*k,16*k);if(TL.L.length/TLD.length<(port?6:99)||s.y%2===1){x.font=F(500,22);x.textAlign=i?'center':'left';x.fillText(String(s.y),u,yy+38*k);}}});
@@ -6521,7 +6526,7 @@ function tlPos(t){const n=TL.L.length-1,f=clamp(t/(TLS/TLD.length),0,n),i=Math.m
 function tlPaint(x,t){ // dibuja el instante t; devuelve false si alguna imagen aún no está lista
   const [i,e,n]=tlPos(t),a=tlBmp(i),b=e>0.001?tlBmp(i+1):null;if(!a||!a.im||b&&!b.im)return false;const A=TL.L[i],B=TL.L[Math.min(n,i+1)],fa=TL.F.get(A.k),fb=TL.F.get(B.k);
   x.globalAlpha=1;x.drawImage(a.im,0,0,TL.W,TL.H);if(b){x.globalAlpha=e;x.drawImage(b.im,0,0,TL.W,TL.H);x.globalAlpha=1;}
-  const db=B.y>A.y?B.d+365:B.d;let d=A.d+(db-A.d)*e,y=A.y;if(d>365){d-=365;y++;}tlText(x,TL.W,TL.H,y,Math.max(1,Math.round(d)),fa.h+(fb.h-fa.h)*e,(i+e)/n,1);return true;}
+  const db=B.y>A.y?B.d+365:B.d;let d=A.d+(db-A.d)*e,y=A.y;if(d>365){d-=365;y++;}tlText(x,TL.W,TL.H,y,Math.max(1,Math.round(d)),fa.s+(fb.s-fa.s)*e,(i+e)/n,1);return true;}
 function tlPlay(t){tlUI('play');TL.t=t||0;TL.run=true;TL.lt=0;$('tlPp').textContent='❚❚';if(!TL.loop){TL.loop=true;requestAnimationFrame(tlTick);}}
 function tlTick(now){if(TL.st!=='play'){TL.loop=false;return;}const dt=TL.lt?Math.min(0.1,(now-TL.lt)/1000):0;TL.lt=now;if(TL.run){const [i]=tlPos(TL.t);tlTrim(i,4);for(let k=i;k<=i+4;k++)tlBmp(k);if(tlPaint(TL.x,Math.min(TL.t,tlDur())))TL.t+=dt;const D=tlDur();$('tlS').value=Math.round(1000*Math.min(1,TL.t/D));if(TL.t>=D){TL.run=false;TL.t=D;$('tlPp').textContent='▶';TL.seen=true;}}
   else if(TL.seek){if(tlPaint(TL.x,TL.t))TL.seek=false;}
@@ -6610,7 +6615,7 @@ async function prbGpu(c,n,opt){opt=opt||{};S.year=c.y||TODAY.y;S.hour=12;setDoy(
 window.__prb={gpu:prbGpu,scene,sky,PRB,one:prbOne,run:prbRun,check:prbCheck,list:PRB_L,ready:prbReady};
 if(new URLSearchParams(location.search).get('medir'))setTimeout(()=>prbRun(),6000);
 if(new URLSearchParams(location.search).get('clima')==='granizo')setTimeout(()=>{S.year=2026;S.hour=17;setDoy(215,{force:true});applyTime();const r=$('wxI');r.value=0.8;r.dispatchEvent(new Event('input'));const b=document.querySelector('.seg[data-k="wx"] button[data-v="hail"]');if(b)b.click();},2500);
-window.__dbg={getVM:()=>VM,TL,tlDur,FT,SPR,TRK,HG,hgTick,GRV,BTEX,BQ,BG,GOV,IMP,LU,SLOT,SHT,BM,CH,MAT,genTree,Q,S,RING,growth,renderer,scene,camera,DR,ALL,treeOpt,seedOf};window.__tramo={prof:async(ms)=>{PRF.t={};PRF.n=0;PRF.on=true;const t0=performance.now();await new Promise(r=>setTimeout(r,ms||3000));PRF.on=false;const el=performance.now()-t0,o={frames:PRF.n,msPerFrame:+(el/PRF.n).toFixed(1),calls:renderer.info.render.calls,tris:renderer.info.render.triangles};for(const k in PRF.t)o[k]=+(PRF.t[k]/PRF.n).toFixed(2);return JSON.stringify(o);},gsz:(A,male,n)=>{const o=[];for(let i=0;i<(n||6);i++){const T=genTree(1000+i*17,A,Object.assign(treeOpt(),{male:male?1:0}));let h=0,x=0,z=0;T.leaves.forEach(l=>{h=Math.max(h,l.p.y);x=Math.max(x,Math.abs(l.p.x));z=Math.max(z,Math.abs(l.p.z));});o.push([+h.toFixed(2),+x.toFixed(2),+z.toFixed(2),T.leaves.length]);}return JSON.stringify(o);},tri:()=>{const o={},km=new Map();for(const k in MAT)km.set(MAT[k],k);scene.traverseVisible(m=>{if(!m.isMesh||!m.geometry)return;const g=m.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);const k=(Array.isArray(m.material)?'multi':km.get(m.material)||m.material.type)+(m.isInstancedMesh?'':'');o[k]=(o[k]||0)+n;});for(const k in o)o[k]=Math.round(o[k]/1000);return JSON.stringify(o);},tr:i=>({u:TREES[i].u,v:TREES[i].v}),gt:(A,n,cap)=>{const t=performance.now();for(let i=0;i<n;i++)genTree(1000+i*17,A,{cap:cap||1200,seg1:14,seg2:7,kmax:1.8});return Math.round(performance.now()-t);},fade:()=>({ok:!!FADE.ok,n:FADE.list.length,v:FADE.list.map(c=>c.fading?+c.fading.t.toFixed(2):-1)}),cutPng:()=>CUT.cv?CUT.cv.toDataURL():null,setCut,startVideo,endVideo,goTo:(k)=>goPlace(k,true),look:(p,t)=>{S.cam='libre';tween=null;camera.position.set(...p);controls.target.set(...t);controls.update();},S,setDoy,applyTime,buildField,info:()=>JSON.stringify(renderer.info.render),stats:()=>JSON.stringify({active:CH.active.size,cache:CH.cache.size,near:NEAR.length,far:CH.cur&&CH.cur.far.count}),time:(fn)=>{const t=performance.now();fn();return Math.round(performance.now()-t);},selectTree:i=>showCard(TREES[i])};
+window.__dbg={getVM:()=>VM,TL,tlDur,tlMp4,tlRec,tlExit,FT,SPR,TRK,HG,hgTick,GRV,BTEX,BQ,BG,GOV,IMP,LU,SLOT,SHT,BM,CH,MAT,genTree,Q,S,RING,growth,renderer,scene,camera,DR,ALL,treeOpt,seedOf};window.__tramo={prof:async(ms)=>{PRF.t={};PRF.n=0;PRF.on=true;const t0=performance.now();await new Promise(r=>setTimeout(r,ms||3000));PRF.on=false;const el=performance.now()-t0,o={frames:PRF.n,msPerFrame:+(el/PRF.n).toFixed(1),calls:renderer.info.render.calls,tris:renderer.info.render.triangles};for(const k in PRF.t)o[k]=+(PRF.t[k]/PRF.n).toFixed(2);return JSON.stringify(o);},gsz:(A,male,n)=>{const o=[];for(let i=0;i<(n||6);i++){const T=genTree(1000+i*17,A,Object.assign(treeOpt(),{male:male?1:0}));let h=0,x=0,z=0;T.leaves.forEach(l=>{h=Math.max(h,l.p.y);x=Math.max(x,Math.abs(l.p.x));z=Math.max(z,Math.abs(l.p.z));});o.push([+h.toFixed(2),+x.toFixed(2),+z.toFixed(2),T.leaves.length]);}return JSON.stringify(o);},tri:()=>{const o={},km=new Map();for(const k in MAT)km.set(MAT[k],k);scene.traverseVisible(m=>{if(!m.isMesh||!m.geometry)return;const g=m.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);const k=(Array.isArray(m.material)?'multi':km.get(m.material)||m.material.type)+(m.isInstancedMesh?'':'');o[k]=(o[k]||0)+n;});for(const k in o)o[k]=Math.round(o[k]/1000);return JSON.stringify(o);},tr:i=>({u:TREES[i].u,v:TREES[i].v}),gt:(A,n,cap)=>{const t=performance.now();for(let i=0;i<n;i++)genTree(1000+i*17,A,{cap:cap||1200,seg1:14,seg2:7,kmax:1.8});return Math.round(performance.now()-t);},fade:()=>({ok:!!FADE.ok,n:FADE.list.length,v:FADE.list.map(c=>c.fading?+c.fading.t.toFixed(2):-1)}),cutPng:()=>CUT.cv?CUT.cv.toDataURL():null,setCut,startVideo,endVideo,goTo:(k)=>goPlace(k,true),look:(p,t)=>{S.cam='libre';tween=null;camera.position.set(...p);controls.target.set(...t);controls.update();},S,setDoy,applyTime,buildField,info:()=>JSON.stringify(renderer.info.render),stats:()=>JSON.stringify({active:CH.active.size,cache:CH.cache.size,near:NEAR.length,far:CH.cur&&CH.cur.far.count}),time:(fn)=>{const t=performance.now();fn();return Math.round(performance.now()-t);},selectTree:i=>showCard(TREES[i])};
 setTimeout(()=>{
   try{
     {const hb=[...document.querySelectorAll('.seg[data-k="season"] button')].find(b=>b.textContent.trim()==='Hoy');if(hb){hb.dataset.v=String(TODAY.doy);hb.title='Hoy: '+dateLong(TODAY.doy);}}presetFor(S.doy);
