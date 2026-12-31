@@ -9,6 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Las 12 uvas">
 <meta name="theme-color" content="#0B3529">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='11' r='6' fill='%238457D9'/%3E%3Ccircle cx='22' cy='11' r='6' fill='%23F47B20'/%3E%3Ccircle cx='16' cy='21' r='6' fill='%23F5C518'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/fuentes.css">
 <link rel="stylesheet" href="css/juego.css">
@@ -29,7 +31,7 @@
       <p class="port-ante">Nochevieja <span id="anio"></span></p>
       <h1 class="tit port-tit"><span>Las</span><span>12</span><span>uvas</span></h1>
       <p class="port-sub">El concurso de las campanadas: seis categorías, 600 preguntas y un racimo por llenar antes que nadie.</p>
-      <div class="port-bot"><button class="boton gordo" id="jugar">Jugar</button><button class="boton sec" id="seguir" hidden>Seguir con la partida guardada</button><button class="boton sec" id="btnAV">Sonido y espectáculo</button></div>
+      <div class="port-bot"><button class="boton gordo" id="jugar">Jugar</button><button class="boton sec" id="seguir" hidden>Seguir con la partida guardada</button><button class="boton sec" id="btnAV">Sonido y espectáculo</button><button class="boton sec" id="btnPalm">Palmarés</button></div>
     </div>
     <div class="port-reloj" id="portReloj"></div>
   </div>
@@ -107,6 +109,7 @@
 <script src="js/datos/preguntas-geografia.js"></script>
 <script src="js/audio-manifiesto.js"></script>
 <script src="js/voz-catalogo.js"></script>
+<script src="js/precache-lista.js"></script>
 <!-- Módulos (el orden importa) -->
 <script src="js/ajustes.js"></script>
 <script src="js/audio.js"></script>

@@ -1,11 +1,13 @@
 # Qué hay de nuevo en la versión 2
 
 **Sonido**
-- Banda sonora original por fases: tema principal (1 min 43 s en bucle), versión tranquila para preparar la partida, sorteo, ruleta, tablero, suspense de pregunta (20 y 30 s, y un bucle para «sin límite»), pregunta decisiva y pieza de victoria.
-- La música de suspense va clavada al reloj: sube a falta de 10 segundos, marca el tictac a falta de 5 y da un golpe en cada uno de los 3 últimos.
+- Banda sonora por fases, con dos versiones de cada pieza que se van alternando: tema principal, música tranquila para preparar la partida, ruleta, tablero, suspense de pregunta, pregunta decisiva y pieza de victoria.
+- En los últimos 10 segundos de cada pregunta suena un tictac sobre la música, más fuerte a falta de 5 y doble en los 3 últimos.
 - Motor de sonido con cuatro canales (música, efectos, público y presentador), volumen general, fundidos entre piezas, bajada automática de la música cuando habla el presentador y limitador final. Se para al salir de la pestaña y se guarda el volumen.
-- 59 efectos: interfaz, giro, clavos de la ruleta, dado, fichas, aparición de la pregunta, acierto, fallo, tiempo agotado, uva, rachas, sintonía de cada categoría, campanadas, cohetes y aplausos.
-- Presentador con voz masculina en castellano: 77 frases en 30 situaciones, con probabilidades y descansos para que no se repita. Se puede apagar.
+- 64 efectos: interfaz, clavos de la ruleta, dado, fichas, acierto, fallo, tiempo agotado, uva, rachas, sintonía de cada categoría, redoble, campanadas, cohetes y público (aplausos, ovación, expectación y «ohhh» cuando se falla).
+- Presentador con voz masculina en castellano: 88 frases en 40 situaciones, con probabilidades y descansos para que no se repita. Se puede apagar.
+- El presentador dice el nombre de quien juega (turno, acierto, racha, pregunta decisiva y victoria) si es uno de los grabados: Virginia, Laura, Paco, Adela, Ramón o Juanjo. Con otros nombres no nombra a nadie.
+- Segunda tanda (31-12, tarde): toda la música, los efectos, el público y la voz se han rehecho con ElevenLabs.
 
 **Espectáculo**
 - Telón de entrada y portada con focos.
@@ -19,13 +21,16 @@
 - Rachas que cuentan entre turnos: 2 «¡Está en racha!», 3 «¡Imparable!», 5 «¡Menudo fenómeno!», 8 «¡Leyenda de Nochevieja!». También «¡Nuevo líder!», «¡Categoría completa!» y «¡A una uva de ganar!».
 - Corona para quien va en cabeza, aviso «Turno de …» en cada cambio.
 - Pregunta decisiva: cuando alguien se juega la partida (la uva que le falta en la ruleta, o la pregunta final del tablero) hay entrada propia, música épica y suspense largo.
-- Tablero: sonido en los botes del dado y en cada paso de la ficha, aviso de «tira otra vez».
+- Tablero: dado con física (cae, rebota y rueda; el número es el de la cara que queda arriba), sonido en cada bote y en cada paso de la ficha, aviso de «tira otra vez».
 - Final de Nochevieja (unos 25 s, se puede saltar): ciudad de noche con torre del reloj, doce campanadas con una uva por campanada, «¡Feliz 2027!» (el año se calcula solo), fuegos con estela, trofeo, podio con medallas y clasificación.
 - Estadísticas y premios: Puntería fina, El rayo, Racha de la noche, Especialista, Respuesta relámpago y Sin prisa ninguna.
+- Palmarés: el juego recuerda las partidas jugadas en ese dispositivo y cuántas ha ganado cada uno (botón «Palmarés» en la portada; se puede borrar).
 
 **Ajustes y accesibilidad**
 - Menú «Sonido y espectáculo»: perfiles Espectáculo, Ágil y Tranquilo; cinco volúmenes; presentador, público, menos animaciones, modo tele, silenciar; ritmo; calidad de efectos; pantalla completa.
 - Modo tele (letra grande) y teclado completo.
+- Calidad «Automática»: si la tableta va justa, el juego baja solo la cantidad de efectos.
+- Funciona sin conexión después de la primera carga completa, y se puede añadir a la pantalla de inicio como una app.
 - Se respeta «reducir movimiento» del sistema: sin secuencias, con el juego intacto.
 
 **Orden interno**

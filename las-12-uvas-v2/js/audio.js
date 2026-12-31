@@ -8,9 +8,11 @@
    Los archivos se descargan y descodifican la primera vez que hacen falta, y la música vieja se suelta para no llenar la memoria. */
 const Son=(()=>{
   const RUTA='audio/',MAN=(window.AUDIO_MANIFIESTO||{}).musica||{};
-  const BASE={musica:.8,efectos:.85,ambiente:.8,voz:1.7},MAX_SEG_MUSICA=210; // niveles de mezcla de cada canal y segundos de música que se guardan descodificados
+  const BASE={musica:.8,efectos:.85,ambiente:.8,voz:1.7},MAX_SEG_MUSICA=250; // niveles de mezcla de cada canal y segundos de música que se guardan descodificados
   let ctx=null,N=null,mus=null,deseada=null,opDeseada=null,vozAct=null,despierto=false;
-  const bufs=new Map(),pend=new Map(),fallos={},usoMus=[];
+  const bufs=new Map(),pend=new Map(),fallos={},usoMus=[],turnoVar={};
+  // Si una pieza tiene dos versiones (nombre_1 y nombre_2), cada vez que vuelve a sonar toca la otra.
+  function archivo(n){if(MAN[n])return n;const v=[1,2].filter(k=>MAN[n+'_'+k]);if(!v.length)return n;turnoVar[n]=turnoVar[n]==null?Math.floor(Math.random()*v.length):(turnoVar[n]+1)%v.length;return n+'_'+v[turnoVar[n]]}
 
   function crear(){
     if(ctx)return ctx;
@@ -44,7 +46,7 @@ const Son=(()=>{
   function precargar(lista){return lista.reduce((p,r)=>p.then(()=>cargar(r)),Promise.resolve())}
   function recordar(ruta){const i=usoMus.indexOf(ruta);if(i>=0)usoMus.splice(i,1);usoMus.push(ruta);
     let seg=usoMus.reduce((a,r)=>a+(bufs.has(r)?bufs.get(r).duration:0),0);
-    for(let k=0;k<usoMus.length-1&&seg>MAX_SEG_MUSICA;){const r=usoMus[k];if(mus&&'musica/'+mus.nombre===r){k++;continue}
+    for(let k=0;k<usoMus.length-1&&seg>MAX_SEG_MUSICA;){const r=usoMus[k];if(mus&&'musica/'+mus.arch===r){k++;continue}
       if(bufs.has(r)){seg-=bufs.get(r).duration;bufs.delete(r)}usoMus.splice(k,1)}}
 
   function sonar(b,o){try{
@@ -66,26 +68,27 @@ const Son=(()=>{
 
   /* Música: una pieza cada vez. Opciones: fundido (salida de la anterior, s), entrada (s), vol, desde (s o función), alTerminar. */
   function musica(nombre,o){o=o||{};deseada=nombre||null;opDeseada=o;if(!ctx)return;
-    if(mus&&mus.nombre===nombre)return;
+    if(mus&&mus.nombre===nombre){if(o.vol!=null||mus.vol!==1){const v=o.vol==null?1:o.vol,t=ctx.currentTime;mus.vol=v;try{mus.g.gain.cancelScheduledValues(t);mus.g.gain.setTargetAtTime(v,t,.3)}catch(e){}}return}
     const f=o.fundido==null?.8:o.fundido;
     if(mus){const m=mus;mus=null;try{const t=ctx.currentTime;m.s.onended=null;m.g.gain.cancelScheduledValues(t);m.g.gain.setValueAtTime(m.g.gain.value,t);m.g.gain.linearRampToValueAtTime(0,t+f);m.s.stop(t+f+.05)}catch(e){}}
     if(!nombre)return;
-    const ruta='musica/'+nombre;
+    const arch=archivo(nombre),ruta='musica/'+arch;
     cargar(ruta).then(b=>{
       if(!b||deseada!==nombre||(mus&&mus.nombre===nombre))return;
-      const info=MAN[nombre]||{},s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;
+      const info=MAN[arch]||{},s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;
       let desde=Math.max(0,typeof o.desde=='function'?o.desde():(o.desde||0));
       if(info.bucle){s.loop=true;s.loopStart=info.bucle[0];s.loopEnd=Math.min(info.bucle[1],b.duration)}
       else if(desde>=b.duration-.05){deseada=null;return}
       const t=ctx.currentTime,ent=o.entrada==null?(info.bucle?.5:.02):o.entrada;
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol==null?1:o.vol,t+ent);
       s.connect(g);g.connect(N.bus.musica.g);s.start(t,desde);
-      const yo={nombre,s,g};mus=yo;recordar(ruta);
+      const yo={nombre,arch,s,g,vol:o.vol==null?1:o.vol};mus=yo;recordar(ruta);
       s.onended=()=>{if(mus!==yo)return;mus=null;if(deseada===nombre)deseada=null;if(o.alTerminar)o.alTerminar()}})}
 
   document.addEventListener('visibilitychange',()=>{if(!ctx)return;try{if(document.hidden)ctx.suspend();else if(despierto)ctx.resume()}catch(e){}});
   ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,tocar,{capture:true,passive:true}));
 
   return {crear,tocar,volumenes,cargar,precargar,fx,voz,callar,agachar,musica,
-    estado:()=>({ctx:ctx?ctx.state:'sin crear',musica:mus?mus.nombre:null,deseada,cargados:Array.from(bufs.keys()),fallos:Object.assign({},fallos)})};
+    versiones:n=>MAN[n]?[n]:[1,2].filter(k=>MAN[n+'_'+k]).map(k=>n+'_'+k),
+    estado:()=>({ctx:ctx?ctx.state:'sin crear',musica:mus?mus.nombre:null,archivo:mus?mus.arch:null,deseada,cargados:Array.from(bufs.keys()),fallos:Object.assign({},fallos)})};
 })();

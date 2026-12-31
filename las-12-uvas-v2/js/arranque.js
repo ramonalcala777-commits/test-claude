@@ -28,3 +28,4 @@ if(hot&&hot.snapshot)hot.snapshot(()=>S);
 if(hot&&hot.ready)hot.ready(arrancar);else arrancar((hot&&hot.data)||{});
 window.uvas={get S(){return S},mostrar,X,Son,Voz,fx,get girando(){return girando}};
 addEventListener('resize',()=>{lienzo()});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>setTimeout(guardarParaSinConexion,6000)).catch(()=>{})})}

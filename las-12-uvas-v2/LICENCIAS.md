@@ -1,12 +1,12 @@
 # Licencias y procedencia
 
-**Música y efectos de sonido.** Todo es original, compuesto para este juego nota a nota (`herramientas/audio/musica.py` y `sfx.py`).
-No usa melodías de programas de televisión, películas ni canciones.
-Los instrumentos son muestras del banco *GeneralUser GS* v2.0.3 (S. Christian Collins), cuya licencia permite usarlo sin restricciones para crear música, también con fines comerciales.
-Los sonidos sin instrumento (campana grave, cohetes, aplausos, dado, barridos) están sintetizados por programa.
+**Música, efectos de sonido y público.** Generados el 31-12-2026 con ElevenLabs (Music y Sound Effects) desde la cuenta de Ramón Alcalá (plan Creator), a partir de descripciones escritas para este juego, y después cortados, nivelados y puestos en bucle con los programas de `herramientas/audio/elevenlabs/`.
+Las descripciones no nombran ni piden imitar ninguna canción, sintonía de televisión, película ni artista.
+Su uso se rige por las condiciones del plan de esa cuenta de ElevenLabs.
 
-**Voz del presentador.** Voz sintética generada sin conexión con Piper (licencia MIT) y el modelo `es_ES-davefx-medium`, entrenado con un conjunto de datos de dominio público (CC0).
-No imita a ninguna persona reconocible.
+**Voz del presentador.** Generada con ElevenLabs (modelo Eleven Multilingual v2) con la voz «Bobby» de su biblioteca de voces, en castellano. No se ha clonado ni se ha pedido imitar la voz de ninguna persona.
+
+**Sonidos pequeños de interfaz** (`clic1, clic2, selec, atras, resp1–4, elegir, uva_vuela`). Sintetizados por programa para este juego (`herramientas/audio/sfx.py`).
 
 **Tipografías.** Bitter y Fira Sans, ambas con licencia SIL Open Font License 1.1.
 

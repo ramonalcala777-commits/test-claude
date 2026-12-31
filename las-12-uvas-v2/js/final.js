@@ -20,6 +20,8 @@ function pintarFin(){const g=S.jug[S.ganador],N=objetivo(),m=S.cfg.meta,anio=ani
   const orden=S.jug.map((j,i)=>({j,i})).sort((a,b)=>(b.i==S.ganador)-(a.i==S.ganador)||total(b.j)-total(a.j));
   const parcial=k=>{const u=[0,0,0,0,0,0];for(let s=0;s<k;s++)u[Math.floor(s/m)]++;return u};
   const uvas=j=>total(j)+(total(j)==1?' uva':' uvas'),pr=premios(),resu=resumenPartida(),p3=orden.slice(0,3),resto=orden.slice(3);
+  if(!S.celebrado)apuntarPartida({f:Date.now(),g:g.n,modo:S.cfg.modo,meta:m,jug:S.jug.map(j=>({n:j.n,u:total(j)})),np:S.nPreg||0,min:S.t0?Math.max(1,Math.round((Date.now()-S.t0)/60000)):0});
+  const hoy=victorias(Date.now()-14*3600e3),marcador=hoy.reduce((a,x)=>a+x.v,0)>1?`<p class="fin-hoy">Victorias de hoy: ${hoy.map(x=>`<b>${esc(x.n)}</b> ${x.v}`).join(' · ')}</p>`:'';
   const cajon=(o,k)=>`<div class="cajon c${k+1}" style="animation-delay:${(.25+[.5,.25,.75][k]).toFixed(2)}s"><span class="medalla" style="background:${MEDALLA[k]}">${k+1}</span><b>${esc(o.j.n)}</b>${racimo(o.j.u,m==2?5:7,false,m)}<small>${uvas(o.j)}</small><i class="peana"></i></div>`;
   $('finCont').className='final2';
   $('finCont').innerHTML=`<div class="noche">${cieloSvg()}</div>
@@ -27,7 +29,7 @@ function pintarFin(){const g=S.jug[S.ganador],N=objetivo(),m=S.cfg.meta,anio=ani
      <div class="fin-reloj" id="finReloj">${relojSvg()}<div class="fin-rac" id="finRac"></div><div class="fin-num tit" id="finNum"></div></div></section>
    <h1 class="tit fin-feliz" id="finFeliz" hidden><span>¡Feliz</span><span>${anio}!</span></h1>
    <section class="fin-res" id="finRes" hidden>
-     <header class="fin-cab"><div class="trofeo">${trofeoSvg()}</div><div><p class="fin-lema">¡Feliz ${anio}! · Gana la partida</p><h1 class="tit">${esc(g.n)}</h1><p class="sub">${S.cfg.modo=='tablero'?'Racimo completo y pregunta final acertada':'Se ha comido las '+N+' uvas'}${resu?' · '+resu:''}</p></div></header>
+     <header class="fin-cab"><div class="trofeo">${trofeoSvg()}</div><div><p class="fin-lema">¡Feliz ${anio}! · Gana la partida</p><h1 class="tit">${esc(g.n)}</h1><p class="sub">${S.cfg.modo=='tablero'?'Racimo completo y pregunta final acertada':'Se ha comido las '+N+' uvas'}${resu?' · '+resu:''}</p>${marcador}</div></header>
      <div class="fin-cols"><div class="podio3 n${p3.length}">${[1,0,2].filter(k=>p3[k]).map(k=>cajon(p3[k],k)).join('')}</div>
      <div class="fin-lado">${resto.length?`<div class="podio resto">${resto.map((o,k)=>`<div><span class="pos">${k+4}.º</span><span class="nom">${esc(o.j.n)}</span><span class="tot">${uvas(o.j)}</span>${racimo(o.j.u,m==2?4:5.4,true,m)}</div>`).join('')}</div>`:''}
      ${pr.length?`<h2 class="tit fin-h2">Premios de la noche</h2><div class="premios">${pr.map((p,k)=>`<div class="premio" style="animation-delay:${(1.2+k*.14).toFixed(2)}s${p.c?';--c:'+p.c:''}"><b class="tit">${p.t}</b><span>${esc(p.n)}</span><small>${p.d}</small></div>`).join('')}</div>`:''}</div></div>
@@ -48,7 +50,7 @@ function pintarFin(){const g=S.jug[S.ganador],N=objetivo(),m=S.cfg.meta,anio=ani
   // Las doce campanadas: con cada una se enciende una bombilla y cae una uva en el racimo del ganador.
   S.celebrado=1;guardar();$('finSalta').hidden=false;bombs.forEach(b=>b.classList.add('apag'));rac(0);
   Son.musica(null,{fundido:.6});Son.fx('ovacion',{bus:'ambiente',espera:1});
-  $('finAnte').innerHTML=`¡${esc(g.n)} gana la partida!`;Voz.di('victoria',{forzar:1,espera:.5});
+  $('finAnte').innerHTML=`¡${esc(g.n)} gana la partida!`;Voz.nombre('gana',g,{forzar:1,espera:.5})||Voz.di('victoria',{forzar:1,espera:.5});
   luego(()=>{$('finAnte').innerHTML='Doce campanadas, doce uvas';$('finAnte').classList.add('cambia');Voz.di('campanadas',{forzar:1})},3000);
   const T0=5600,PASO=1150;let puestas=0;
   for(let k=1;k<=12;k++)luego(()=>{Son.fx('campana',{vol:.9,espera:1});const b=bombs[k%12];b.classList.remove('apag');b.classList.add('on');
