@@ -2,7 +2,7 @@
    La página va guardando los archivos (js/ajustes.js, guardarParaSinConexion); aquí solo se sirven:
    - sonidos e iconos: primero lo guardado (no cambian);
    - página, estilos y código: primero la red, para recibir las mejoras, y lo guardado si no hay conexión. */
-const CACHE='uvas12v5-c2';
+const CACHE='uvas12v5-c3';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.indexOf('uvas12v5-')==0&&k!=CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const u=new URL(r.url);if(u.origin!=location.origin)return;

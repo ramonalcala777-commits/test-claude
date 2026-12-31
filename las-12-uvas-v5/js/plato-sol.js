@@ -3,8 +3,8 @@
    Es una escena aparte (solo se dibuja cuando la cámara está en la plaza). De ella sale también el panorama de la pantalla del plató.
    Interpretación propia hecha con geometría sencilla: no usa fotos ni modelos de terceros. */
 import * as THREE from '../lib/three.module.min.js';
-import {crearGente, azar} from './plato-gente.js?v=51';
-import * as D from './plato-led.js?v=51';
+import {crearGente, azar} from './plato-gente.js?v=52';
+import * as D from './plato-led.js?v=52';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lam = o => new THREE.MeshLambertMaterial(o), bas = o => new THREE.MeshBasicMaterial(o);
 const RELOJ = V(0, 21.2, 2.86), R = 2.5;
 export function crearSol(cats, ligero) { const esc = new THREE.Scene(), r = azar(23), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), uno = V(1, 1, 1);

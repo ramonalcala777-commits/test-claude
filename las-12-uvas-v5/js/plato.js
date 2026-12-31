@@ -5,9 +5,9 @@
    se proyecta sobre el plano del tablero con una homografía, así los toques y el foco del teclado siguen siendo HTML accesible. */
 import * as THREE from '../lib/three.module.min.js';
 import {Reflector} from '../lib/Reflector.js';
-import * as D from './plato-led.js?v=51';
-import {crearGente} from './plato-gente.js?v=51';
-import {crearSol} from './plato-sol.js?v=51';
+import * as D from './plato-led.js?v=52';
+import {crearGente} from './plato-gente.js?v=52';
+import {crearSol} from './plato-sol.js?v=52';
 
 const K = 5 / 340, Y0 = .5, YT = .64, YR = 1.0, ORO = 0xffc960, RAD = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -47,7 +47,9 @@ function construir() {
   foco = new THREE.PointLight(0xfff2d0, 0, 14, 1.5); esc.add(foco);
 
   // suelo negro pulido: espejo real (se quita en calidad baja) y un velo oscuro para que el reflejo sea suave
-  refl = new Reflector(new THREE.CircleGeometry(34, 72), {textureWidth: 1024, textureHeight: 1024, color: 0x8a8a8a, clipBias: .002});
+  refl = new Reflector(new THREE.CircleGeometry(34, 72), {textureWidth: 768, textureHeight: 768, multisample: 0, color: 0x8a8a8a, clipBias: .002});
+  // el espejo se rehace una de cada dos imágenes: queda velado y no se nota, y descarga la gráfica
+  { const rehace = refl.onBeforeRender; let par2 = 0; refl.onBeforeRender = (r, e, c) => { if ((par2 ^= 1) || refl.fuerza) { refl.fuerza = false; rehace(r, e, c); } }; }
   refl.rotation.x = -Math.PI / 2; esc.add(refl);
   tinte = malla(new THREE.CircleGeometry(34, 72), bas({color: 0x030806, transparent: true, opacity: .56}), [0, .006, 0]); tinte.rotation.x = -Math.PI / 2; esc.add(tinte);
   // anillos del suelo: metal champán con tira de luz empotrada
@@ -281,7 +283,7 @@ function cuadro() { requestAnimationFrame(cuadro); if (!P.listo || document.hidd
     else { h.rotation.x += (u.bz * 6 + Math.sin(T * u.f + u.a) * .16 - h.rotation.x) * .1; h.rotation.y *= .9; h.rotation.z += (-u.bx * 6 + Math.cos(T * u.f * .8 + u.a) * .16 - h.rotation.z) * .1; h.children[0].material.uniforms.uO.value = .24 * (1 - oscuro * .75); } });
   publico.forEach(p => { const act = ahora < (p.hasta || 0), k = 1 - Math.exp(-real * 4); p.ap += ((act ? p.oa : 0) - p.ap) * k; p.eu += ((act ? p.oe : 0) - p.eu) * k; p.u.uAp.value = p.ap; p.u.uEu.value = p.eu; p.u.uT.value = T; if (act) ultMov = ahora; });
   if (logo) { const o = logo.userData; o.k = (o.k == null ? 1 : o.k) + ((o.fuera || U.S.fase == 'elige' ? 0 : 1) - (o.k == null ? 1 : o.k)) * (1 - Math.exp(-real * 5)); logo.position.y = 6.1 + Math.sin(T * .5) * .05 + (1 - o.k) * 7; logo.visible = o.k > .02; if (o.k > .02 && o.k < .98) ultMov = ahora; }
-  if (led.fOn) { led.t = T; if (ahora - (led.ult || 0) > 80) { led.ult = ahora; if (Math.random() < .3) led.fuegos.push({t0: T, d: 1.5 + Math.random(), x: .06 + Math.random() * .88, y: .12 + Math.random() * .4, r: 60 + Math.random() * 110, n: 18 + Math.floor(Math.random() * 10), c: U.CATS[Math.floor(Math.random() * 6)].c});
+  if (led.fOn) { led.t = T; if (ahora - (led.ult || 0) > 110) { led.ult = ahora; if (Math.random() < .3) led.fuegos.push({t0: T, d: 1.5 + Math.random(), x: .06 + Math.random() * .88, y: .12 + Math.random() * .4, r: 60 + Math.random() * 110, n: 18 + Math.floor(Math.random() * 10), c: U.CATS[Math.floor(Math.random() * 6)].c});
       led.fuegos = led.fuegos.filter(f => T - f.t0 < f.d); pintaLED(); } }
   if (P.delante) P.delante.visible = mundo == 'plato' && !gPodio;
   if (panel) { const u = panel.userData, o = u.on ? 1 : 0; u.k += (o - u.k) * (1 - Math.exp(-real * 6)); panel.visible = u.k > .02; panel.material.opacity = u.k; const e = .82 + .18 * u.k; panel.scale.set(1, e, 1); if (Math.abs(o - u.k) > .01) ultMov = ahora; }
@@ -293,7 +295,8 @@ function cuadro() { requestAnimationFrame(cuadro); if (!P.listo || document.hidd
 /* Zonas libres de partículas: los retratos del podio, proyectados a la pantalla. */
 function caras() { if (!gPodio || mundo != 'plato') { if (U.fx.caras) U.fx.caras = null; return; } U.fx.caras = gPodio.userData.caras.map(m => { const c = V(0, 0, 0).setFromMatrixPosition(m.matrixWorld), b = c.clone().add(V(0, m.userData.r, 0)); c.project(cam); b.project(cam); return {x: (c.x + 1) / 2 * innerWidth, y: (1 - c.y) / 2 * innerHeight - (b.y - c.y) / 2 * innerHeight * .12, r: Math.abs(b.y - c.y) / 2 * innerHeight * 1.12}; }); }
 // Si no se mantienen 30 imágenes por segundo, primero se baja la resolución interna y después se quitan los reflejos. Los textos (HTML) siguen nítidos.
-function medir(dt) { if (U.X.calidad != 'auto') return; lentos = dt > .034 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos < 45) return; lentos = 0;
+let media3 = .017;   // media móvil del tiempo por imagen: se actúa por debajo de unas 35 por segundo sostenidas
+function medir(dt) { if (U.X.calidad != 'auto') return; media3 += (dt - media3) * .03; if (media3 < .0285) { lentos = 0; return; } if (++lentos < 40) return; lentos = -60;
   if (escala > .62) { escala -= .18; tamano(); } else if (refl.visible) calidadBaja(); }
 function calidadBaja() { refl.visible = false; tinte.material.opacity = .97; haces.forEach((h, i) => h.children[0].visible = i < 2); publico.forEach(p => { p.malla.count = Math.ceil(p.n * .55); }); if (sol3) sol3.gente.malla.count = Math.ceil(sol3.gente.n * .45); }
 function tamano() { if (!ren) return; const c = U.X.calidad, base = c == 'baja' ? .62 : 1; ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5) * base * escala); ren.setSize(innerWidth, innerHeight, false);
@@ -355,7 +358,7 @@ P.final = etapa => { const S = U.S, g = S.ganador, luces = () => { led.fOn = tru
     ruta = {t: 0, k: [{t: 0, p: camPos.toArray(), q: camTgt.toArray(), f: fov}, {t: .9, p: at.toArray(), q: pt.toArray(), f: 38}, {t: 1.7, p: cer.toArray(), q: pt.toArray(), f: 30}], fin: () => { if (U.S.fase != 'fin' || P.saltado) return; mundo = 'sol'; desvio = {x: 0, y: 0}; objDesvio = {x: 0, y: 0}; destello(); camPos.set(0, 5.4, 64); camTgt.set(0, 18, 0); fov = 22; irA('reloj', {vel: 1.5}); sol3.baja(); }}; }
   else if (etapa == 'feliz') { objOscuro = 0; if (mundo == 'sol' && sol3) { irA('feliz', {vel: 1.5}); sol3.feliz(); } else { irA('feliz', {vel: 1.5}); luces(); } P.color('#ffd45c'); }
   else if (etapa == 'luces') { P.saltado = 1; ruta = null; const venia = mundo == 'sol'; mundo = 'plato'; if (sol3) sol3.reinicia(); P.sinLogo = true; objOscuro = 0; oscuro = .2; luces(); P.color('#ffd45c'); irA('feliz', {ya: venia}); if (venia) { destello(); camPos.z -= 5; } tiras.forEach(t => t.userData.pulso = 1.6); P.publico(1, 1, 7); }
-  else if (etapa == 'podio') { P.saltado = 1; ruta = null; if (mundo == 'sol') { mundo = 'plato'; if (sol3) sol3.reinicia(); destello(); irA('feliz', {ya: true}); } P.sinLogo = true; telones.forEach(t => t.visible = false); ponPodio(); irA('podio', {vel: 1.6}); objDesvio = {x: innerWidth > innerHeight ? innerWidth * .22 : 0, y: 0}; objOscuro = .22; luces(); P.publico(.8, .4, 9); }
+  else if (etapa == 'podio') { P.saltado = 1; ruta = null; if (mundo == 'sol') { mundo = 'plato'; if (sol3) sol3.reinicia(); destello(); irA('feliz', {ya: true}); } P.sinLogo = true; telones.forEach(t => t.visible = false); ponPodio(); irA('podio', {vel: 1.6}); objDesvio = {x: innerWidth > innerHeight ? innerWidth * .22 : 0, y: 0}; objOscuro = .22; luces(); led.rot = null; pintaLED(); P.publico(.8, .4, 9); }
   if (etapa == 'gana') P.saltado = 0; ultMov = performance.now(); };
 // Fogonazo breve al cruzar la pantalla (en los dos sentidos).
 function destello() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle,#fff6dc,#ffd98a 60%,#e8c15a)'; document.body.appendChild(d); d.animate([{opacity: .95}, {opacity: 0}], {duration: 520, easing: 'ease-out'}).onfinish = () => d.remove(); }

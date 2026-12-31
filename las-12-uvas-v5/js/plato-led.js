@@ -144,11 +144,13 @@ export function rotuloLED(x, d) { const {W, H} = LED, cx = W * (d.u == null ? .5
     const oro = x.createLinearGradient(0, cy - 80, 0, cy + 80); oro.addColorStop(0, '#fff1b8'); oro.addColorStop(.5, '#f5c518'); oro.addColorStop(1, '#c8871f'); x.fillStyle = oro; x.textAlign = 'left'; x.textBaseline = 'middle';
     let tam = R * .78; x.font = `800 ${tam}px ${TIT()}`; while (x.measureText(d.nombre).width > R * 2.1 && tam > 30) { tam -= 6; x.font = `800 ${tam}px ${TIT()}`; } x.fillText(d.nombre, cx + R * .05, cy - (d.sub ? R * .12 : 0));
     if (d.sub) { x.fillStyle = '#fbf6e9'; x.font = `600 ${R * .26}px ${TIT()}`; x.fillText(d.sub, cx + R * .07, cy + R * .48); } }
-  if (d.tipo == 'luces') { // nombre formado con bombillas
-    let tam = H * .5; x.font = `800 ${tam}px ${TIT()}`; while (x.measureText(d.texto).width > W * .42 && tam > 60) { tam -= 10; x.font = `800 ${tam}px ${TIT()}`; }
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.shadowColor = '#ffb020'; x.shadowBlur = 60; x.fillStyle = '#fff3c4'; x.fillText(d.texto, cx, H * .46); x.restore();
-    x.globalCompositeOperation = 'destination-out'; for (let px = 0; px < W; px += 16) x.fillRect(px, 0, 5, H); x.globalCompositeOperation = 'source-over';
-    if (d.sub) { x.fillStyle = '#fbf6e9'; x.font = `700 ${H * .1}px ${TIT()}`; x.fillText(d.sub, cx, H * .82); } }
+  if (d.tipo == 'luces') { // nombre formado con bombillas: se prepara una vez en su propio lienzo para no tocar el fondo
+    if (!d.lz) { let tam = H * .5; const c = lienzo(Math.round(W * .5), H), y = c.getContext('2d'); y.font = `800 ${tam}px ${TIT()}`; while (y.measureText(d.texto).width > W * .42 && tam > 60) { tam -= 10; y.font = `800 ${tam}px ${TIT()}`; }
+      const m = lienzo(c.width, H), z = m.getContext('2d'); z.font = y.font; z.textAlign = 'center'; z.textBaseline = 'middle'; z.fillStyle = '#fff6d2'; z.fillText(d.texto, m.width / 2, H * .46); z.globalCompositeOperation = 'destination-in';
+      const t = lienzo(18, 18), q = t.getContext('2d'); q.beginPath(); q.arc(9, 9, 7.6, 0, 7); q.fill(); z.fillStyle = z.createPattern(t, 'repeat'); z.fillRect(0, 0, m.width, H);
+      y.textAlign = 'center'; y.textBaseline = 'middle'; y.shadowColor = '#ffb020'; y.shadowBlur = 60; y.fillStyle = '#a8690e'; y.fillText(d.texto, c.width / 2, H * .46); y.shadowBlur = 0; y.lineWidth = 6; y.strokeStyle = '#f5c518'; y.strokeText(d.texto, c.width / 2, H * .46); y.drawImage(m, 0, 0); d.lz = c; }
+    x.drawImage(d.lz, cx - d.lz.width / 2, 0);
+    if (d.sub) { x.fillStyle = '#fbf6e9'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${H * .1}px ${TIT()}`; x.fillText(d.sub, cx, H * .82); } }
 }
 export function fuegosLED(x, t, lista) { const {W, H} = LED; lista.forEach(f => { const e = (t - f.t0) / f.d; if (e < 0 || e > 1) return; const R = f.r * (1 - Math.pow(1 - e, 3)), a = 1 - e * e;
     x.save(); x.translate(f.x * W, f.y * H); x.globalAlpha = a; x.strokeStyle = f.c; x.lineWidth = 4; x.lineCap = 'round';
