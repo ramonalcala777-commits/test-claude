@@ -1,0 +1,48 @@
+/* Las 12 uvas · V4 */
+/* ----- Telón: se puede cargar el paquete familiar antes de abrir ----- */
+.tel-fam{display:inline-block;margin-top:2.2vh;padding:.5em 1.2em;border:1.5px solid rgba(251,246,233,.5);border-radius:99px;font-size:clamp(13px,1.2vw,20px);font-weight:500;cursor:pointer;background:rgba(0,0,0,.25);color:var(--papel)}
+.tel-fam:hover{background:rgba(0,0,0,.45)}
+.tel-fam-n{margin-top:1.2vh;font-size:clamp(13px,1.25vw,22px);font-weight:600;color:#ffe7a6;min-height:1.3em;max-width:80vw}
+/* ----- Antes del sorteo no se ve nada que desvele el turno ----- */
+#juego.previo .ley,#juego.previo .lado,#juego.previo .zona>*,#juego.previo .menu{visibility:hidden}
+/* ----- Presentación de concursantes ----- */
+.pres{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3vh 3vw 4vh;text-align:center}
+.pres h2{font-size:clamp(26px,3.4vw,62px);text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 40px rgba(0,0,0,.8)}
+.pres-bot{display:flex;gap:1.2vw;justify-content:center}.pres-bot .boton{font-size:clamp(16px,1.5vw,28px);padding:.5em 1.3em;background:rgba(3,14,11,.82);color:#fff;border:1.5px solid rgba(232,193,90,.75)}
+.pres-c{display:flex;flex-direction:column;align-items:center;gap:1.2vh;animation:golpe .5s cubic-bezier(.2,1.6,.4,1) both}
+.pres-c b{font-size:clamp(40px,7vw,120px);color:#ffe066;line-height:1}.pres-c span{font-size:clamp(18px,2.2vw,40px);font-weight:600}
+.avatar.pres-av{--av:clamp(150px,36vh,380px);border:6px solid var(--oro);box-shadow:0 0 60px rgba(232,193,90,.6)}
+html.p3d .pres-c{display:none}
+.fe-frase{display:block;margin-top:14px;font-size:14.5px;font-weight:600}.fe-frase input{margin-top:6px;font-size:16px;padding:9px 12px}
+/* ----- Preguntas: azul noche, texto blanco, marco dorado fino y botones grandes ----- */
+.carta{background:linear-gradient(170deg,#102a4a,#0a1b33 70%);color:#fff;border:2px solid var(--oro);box-shadow:0 14px 0 rgba(0,0,0,.28),0 0 60px rgba(0,0,0,.5)}
+.preg{color:#fff}
+.resp{background:rgba(255,255,255,.07);color:#fff;border:2.5px solid rgba(232,193,90,.75)}
+.resp i{background:var(--oro);color:var(--tinta)}
+.resp.eleg{background:#F5A623;border-color:#fff;color:var(--tinta)}.resp.eleg i{background:var(--tinta);color:#fff}
+.resp.ok{background:#1f9d55;border-color:#bff5d3;color:#fff}.resp.ko{background:#c8362e;border-color:#ffd0cc;color:#fff}
+.resp.apag{opacity:.38}
+.veredicto p{color:#fff}.veredicto .boton{background:var(--oro);color:var(--tinta);border-color:var(--tinta)}
+.disputa button{color:rgba(255,255,255,.8)}
+.carta .reloj b{color:#fff}.carta .reloj .pista{stroke:rgba(255,255,255,.3)}
+.carta.dec{box-shadow:0 14px 0 rgba(0,0,0,.28),0 0 0 5px #F5C518,0 0 90px 12px rgba(245,197,24,.5)}
+.salta-lec{position:absolute;left:50%;bottom:1.4vh;transform:translateX(-50%);font-size:clamp(14px,1.3vw,22px)!important;z-index:4}
+#vPregunta{position:relative}
+/* ----- Tablero: instrucciones más grandes y rutas a la vista ----- */
+.tbar .pie{font-size:clamp(15px,1.4vw,27px);font-weight:600}
+.tbar .boton{font-size:clamp(18px,1.8vw,32px)}
+.ruta{fill:#F5C518;stroke:#1C1A17;stroke-width:3;pointer-events:none;animation:golpe .3s both}
+.destino-rot{font-size:clamp(16px,1.5vw,28px)}
+/* ----- Comodín: panel de alto contraste también en 2D ----- */
+#vElige{background:rgba(3,14,11,.86);border:1px solid rgba(232,193,90,.45);border-radius:26px;padding:clamp(16px,3vh,34px) clamp(16px,2.4vw,40px)}
+/* ----- Final sobre el plató: podio 3D a la izquierda y panel de resultados a la derecha ----- */
+html.p3d .podio3{display:none}
+@media (orientation:landscape){
+  html.p3d #finCont .fin-res{position:absolute;right:2vw;top:50%;transform:translateY(-50%);max-height:94vh;width:min(45vw,860px);padding:2.4vh 2vw;overflow:auto;animation:none;background:rgba(3,12,10,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+  html.p3d .fin-cols{grid-template-columns:1fr;gap:1.6vh}
+  html.p3d .fin-cab h1{font-size:clamp(34px,4.6vw,84px)}
+}
+html.p3d .fin-feliz{padding-top:3vh}
+html.p3d .fin-acto .fin-reloj{margin-top:auto}
+
+.demo-chapa{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:90;font-size:12px;font-weight:600;padding:3px 12px;border-radius:99px;background:rgba(0,0,0,.6);color:#ffe7a6;pointer-events:none}

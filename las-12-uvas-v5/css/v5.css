@@ -1,0 +1,40 @@
+/* Las 12 uvas · V5 */
+/* Rótulo de destino: grande, dentro del reloj, sin tapar casillas */
+.destino-rot{top:57.5%;transform:translateX(-50%);width:44%;flex-direction:column;gap:.12em;white-space:normal;text-align:center;line-height:1.08;border-radius:18px;padding:.45em .7em;background:rgba(6,20,16,.93);color:#fff;border:3px solid rgba(255,255,255,.55);font-size:clamp(13px,1.12vw,22px)}
+.destino-rot b{color:inherit;font-size:1.72em;line-height:1}.destino-rot span{display:flex;align-items:center;gap:.4em;font-weight:600}.destino-rot small{font-size:.82em;opacity:.85}
+.destino-rot.con-uva{background:#F5C518;color:#1C1A17;border-color:#1C1A17}
+.destino-rot i{flex:none}
+.tbar{top:57.5%;width:46%}.tbar .pie{font-size:clamp(14px,1.25vw,24px)}
+.ruta{stroke-width:4}
+/* Cabeceras de categoría con contraste comprobado */
+.banda .uva-aviso{color:inherit}.carta .reloj{background:#1C1A17;border-radius:50%}.carta .reloj b{color:#fff}.carta .reloj .pista{stroke:rgba(255,255,255,.35)}
+.cat3-cie .cat3-txt b{color:#8a6a00;filter:none}
+/* Repetición de la victoria */
+#repe{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;background:radial-gradient(ellipse at 50% 45%,rgba(6,24,40,.93),rgba(2,8,14,.98));color:#fff;overflow:hidden}
+#repe::before,#repe::after{content:'';position:absolute;left:0;right:0;height:8vh;background:#000}#repe::before{top:0}#repe::after{bottom:0}
+.repe-rot{position:absolute;top:10.5vh;left:4vw;display:flex;align-items:center;gap:.5em;font-family:var(--titulo);font-weight:800;font-size:clamp(20px,2.3vw,44px);background:#C8362E;color:#fff;padding:.15em .7em;border-radius:8px;z-index:2}
+.repe-rot::before{content:'';width:.55em;height:.55em;border-radius:50%;background:#fff;animation:late2 .5s infinite alternate}@keyframes late2{to{opacity:.2}}
+#repe .carta{width:min(1040px,74vw);pointer-events:none;animation:repeZoom 5s linear both}@keyframes repeZoom{from{transform:scale(.94)}to{transform:scale(1.04)}}
+.repe-j{display:flex;align-items:center;gap:1.4vw;font-family:var(--titulo);font-weight:800;font-size:clamp(24px,3vw,56px)}.repe-j .avatar{--av:clamp(70px,13vh,150px);border-color:var(--oro)}
+.repe-uva{position:fixed;left:0;top:0;width:58px;height:58px;border-radius:50%;z-index:62;box-shadow:0 0 40px rgba(255,255,255,.5)}
+#repe .fin-salta{z-index:3;position:absolute;right:2vw;bottom:9.5vh}
+/* Premios de uno en uno */
+.premio-uno{position:absolute;right:3vw;top:50%;transform:translateY(-50%);width:min(43vw,820px);background:rgba(3,12,10,.92);border:2px solid var(--oro);border-radius:28px;padding:4vh 3vw;text-align:center;color:#fff;z-index:3}
+.premio-uno>*{animation:sube .45s both}.premio-uno p{font-size:clamp(17px,1.6vw,30px);font-weight:600;color:#ffe7a6}.premio-uno h2{font-size:clamp(34px,4vw,76px);line-height:1.05;margin:.6vh 0 1.6vh}
+.premio-uno .pu-j{display:flex;align-items:center;justify-content:center;gap:1vw;font-family:var(--titulo);font-weight:800;font-size:clamp(28px,3.4vw,64px);color:#ffe066;animation-delay:.7s}.premio-uno .pu-j .avatar{--av:clamp(70px,12vh,140px);border-color:var(--oro)}
+.premio-uno small{display:block;margin-top:1.4vh;font-size:clamp(16px,1.5vw,28px);animation-delay:.9s}
+.fin-des{font-size:clamp(13px,1.05vw,20px);opacity:.9;margin:.6vh 0 0;font-weight:600;color:#ffe7a6}
+.fin-repe{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);z-index:5;font-size:clamp(16px,1.5vw,28px)}
+/* Final en la plaza: el reloj arriba y la cuenta debajo; la felicitación, por encima de los fuegos */
+html.p3d #finFeliz{z-index:4}
+@media (orientation:landscape){html.p3d #finFeliz{left:auto;right:2vw;width:52vw;padding-top:5vh;align-items:center}}
+#finFeliz span{text-shadow:0 5px 0 rgba(0,0,0,.55),0 0 50px rgba(0,0,0,.85)}
+html.p3d .fin-salta{z-index:5}
+/* Plano breve de plató en el cambio de turno: la capa de la ruleta o el tablero no se ve torcida */
+html.plano-corto .rcaja,html.plano-corto #vRuleta .pie,html.plano-corto .tbar{opacity:0}
+.rcaja,.tbar{transition:opacity .15s}
+@media (prefers-reduced-motion:reduce){.repe-rot::before,#repe .carta{animation:none}}
+/* Aviso de pregunta decisiva sobre el plató: la cara arriba, limpia; el aviso y la categoría, en el tercio de abajo */
+html.p3d #fx.negro{background:linear-gradient(rgba(2,6,5,0) 40%,rgba(2,6,5,.9) 74%)}
+html.p3d .decis{position:absolute;left:0;right:0;bottom:3.5vh;padding:0 3vw;display:flex;flex-direction:column;align-items:center;gap:.8vh}
+html.p3d .decis h2{font-size:clamp(30px,4.6vw,90px);line-height:1.05;margin:0}html.p3d .decis-ante{font-size:clamp(18px,2vw,38px)!important;margin:0}
