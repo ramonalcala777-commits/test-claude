@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las 12 uvas</title>
+<meta name="claude:search" content="Juego de preguntas por turnos para jugar en grupo en una tableta, de 2 a 8 jugadores. Hay dos modos: ruleta o tablero con dado y fichas. Cada jugador gira una ruleta (o mueve su ficha) entre seis categorías (Historia de España, Deportes, Cine y series, Actualidad y sucesos, Ciencia y tecnología, Geografía), responde una pregunta con cuatro opciones y gana uvas de colores; gana quien completa antes su racimo de 12 uvas. Tapete verde, ruleta de colores y marcador lateral. Concurso tipo trivial de Nochevieja.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Las 12 uvas">
+<meta name="theme-color" content="#0B3529">
+<link rel="stylesheet" href="fuentes.css">
+<style>
+:root{--tapete:#114B3C;--tapete-osc:#0B3529;--tapete-claro:#1B6450;--papel:#FBF6E9;--tinta:#1C1A17;--raya:rgba(251,246,233,.16);
+  --bien:#1E8E4E;--mal:#C8362E;--titulo:"Bitter","Rockwell",Georgia,serif;--texto:"Fira Sans",-apple-system,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:var(--texto);color:var(--papel);background:var(--tapete-osc);touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+input{font:inherit;-webkit-user-select:text;user-select:text}
+.pant{position:fixed;inset:0;background:radial-gradient(ellipse at 38% 45%,var(--tapete-claro) 0%,var(--tapete) 45%,var(--tapete-osc) 100%)}
+.tit{font-family:var(--titulo);font-weight:800}
+.boton{font-family:var(--titulo);font-weight:800;background:var(--papel);color:var(--tinta);border:3px solid var(--tinta);border-radius:999px;padding:.55em 1.3em;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.boton:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.boton.sec{background:transparent;color:var(--papel);border-color:var(--raya);box-shadow:none;font-family:var(--texto);font-weight:500}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ INICIO ============ -->
+<style>
+#inicio{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:clamp(18px,4vh,44px) 24px 40px}
+.ini{max-width:860px;margin:0 auto}
+.ini h1{font-size:clamp(44px,7vw,76px);line-height:1;letter-spacing:-1px;display:flex;align-items:center;gap:20px}
+.ini .sub{font-size:clamp(17px,2.1vw,21px);line-height:1.45;margin:14px 0 26px;max-width:36em;opacity:.92}
+.ini h2{font-family:var(--titulo);font-weight:800;font-size:22px;margin:26px 0 12px}
+.cuantos{display:flex;align-items:center;gap:14px;margin-bottom:14px;font-size:19px}
+.cuantos button{width:46px;height:46px;border-radius:50%;background:var(--papel);color:var(--tinta);font-family:var(--titulo);font-weight:800;font-size:26px;line-height:1}
+.cuantos b{font-family:var(--titulo);font-size:30px;min-width:1.2em;text-align:center}
+.nombres{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.nombres input{width:100%;padding:13px 16px;font-size:19px;font-weight:500;border-radius:12px;border:2.5px solid var(--tinta);background:var(--papel);color:var(--tinta)}
+.opc{display:flex;flex-wrap:wrap;gap:10px}
+.opc button{padding:11px 18px;border-radius:12px;border:2px solid var(--raya);font-size:17px;font-weight:500;text-align:left;line-height:1.25}
+.opc button small{display:block;font-size:14px;opacity:.75;font-weight:400}
+.opc button[aria-pressed=true]{background:var(--papel);color:var(--tinta);border-color:var(--papel)}
+.dura{margin-top:26px;font-size:18px;line-height:1.4;max-width:38em}
+.dura b{font-family:var(--titulo);font-weight:800}
+.arranque{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;align-items:center}
+.arranque .boton{font-size:24px}
+</style>
+<main id="inicio" class="pant">
+  <div class="ini">
+    <h1 class="tit"><span id="logoIni"></span>Las 12 uvas</h1>
+    <p class="sub">El concurso de Nochevieja. Gira la ruleta o tira el dado, acierta la pregunta y llévate una uva. Gana quien complete antes su racimo; en el tablero, además, hay que volver al centro y acertar la pregunta final.</p>
+    <h2>¿Quién juega?</h2>
+    <div class="cuantos"><button id="menos" aria-label="Un jugador menos">−</button><b id="nJug">4</b><button id="mas" aria-label="Un jugador más">+</button><span>jugadores o equipos</span></div>
+    <div class="nombres" id="nombres"></div>
+    <h2>Modo de juego</h2>
+    <div class="opc" id="oModo">
+      <button data-v="ruleta">Ruleta<small>giras y respondes, más ágil</small></button>
+      <button data-v="tablero">Tablero<small>dado y fichas, más largo</small></button>
+    </div>
+    <h2>Duración de la partida</h2>
+    <div class="opc" id="oMeta">
+      <button data-v="2">12 uvas<small>2 por categoría, partida larga</small></button>
+      <button data-v="1">6 uvas<small>1 por categoría, partida rápida</small></button>
+    </div>
+    <h2>Tiempo para responder</h2>
+    <div class="opc" id="oTiempo"><button data-v="20">20 segundos</button><button data-v="30">30 segundos</button><button data-v="0">Sin límite</button></div>
+    <h2>Si aciertas</h2>
+    <div class="opc" id="oSeguir">
+      <button data-v="1">Sigues jugando<small>hasta 3 aciertos seguidos</small></button>
+      <button data-v="2">Sigues sin límite<small>hasta que falles</small></button>
+      <button data-v="0">Pasa el turno<small>una pregunta por turno</small></button>
+    </div>
+    <p class="dura" id="dura"></p>
+    <div class="arranque"><button class="boton" id="empezar">Empezar la partida</button><button class="boton sec" id="continuar" hidden>Seguir con la partida guardada</button></div>
+  </div>
+</main>
+
+<!-- ============ JUEGO ============ -->
+<style>
+#juego{display:grid;grid-template-columns:1fr clamp(250px,27vw,318px);grid-template-rows:clamp(56px,9vh,76px) 1fr}
+.top{grid-column:1/3;display:flex;align-items:center;padding:0 clamp(14px,2.4vw,30px);border-bottom:1px solid var(--raya);gap:14px}
+.marca{font-size:clamp(20px,2.4vw,28px);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.turno{margin:0 auto;font-size:clamp(17px,2vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turno b{font-family:var(--titulo);font-weight:800;font-size:1.2em}
+.menu{font-size:16px;font-weight:500;padding:9px 18px;border:1.5px solid var(--raya);border-radius:999px}
+.zona{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px 12px}
+.lado{border-left:1px solid var(--raya);padding:8px clamp(8px,1.4vw,20px);display:flex;flex-direction:column;justify-content:space-around;min-height:0}
+.jug{display:flex;align-items:center;gap:11px;padding:5px 10px;border-radius:14px;flex:1;max-height:84px;min-height:0}
+.jug.activo{background:var(--papel);color:var(--tinta)}
+.ficha{width:38px;height:38px;border-radius:50%;background:var(--papel);color:var(--tinta);border:3px solid var(--tinta);font-family:var(--titulo);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.jug.activo .ficha{background:var(--tinta);color:var(--papel)}
+.ficha.dos{font-size:14.5px;letter-spacing:-.3px}
+.nombre{font-size:clamp(16px,1.7vw,19px);font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+.nombre.largo{font-size:14.5px;letter-spacing:-.2px}
+.cuenta{font-size:13.5px;opacity:.72;font-weight:400;display:block;letter-spacing:0}
+.racimo{flex:none;display:block}
+/* ruleta */
+#vRuleta,#vTablero{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
+.destino{cursor:pointer;fill-opacity:.32;animation:late .7s ease-in-out infinite alternate}
+@keyframes late{from{stroke-opacity:.25;fill-opacity:.08}to{stroke-opacity:1;fill-opacity:.38}}
+.tbar{flex:none;display:flex;align-items:center;justify-content:center;gap:16px;min-height:66px;padding-top:6px;max-width:100%}
+.tbar .pie{padding:0;min-height:0;text-align:left}
+.tbar .boton{font-size:21px;white-space:nowrap}
+#tDado{flex:none;line-height:0}
+.ficha-t{pointer-events:none}
+.uva-aviso{font-family:var(--texto);font-weight:600;font-size:15px;margin-left:auto;margin-right:14px;display:flex;align-items:center;gap:7px}
+.uva-aviso::before{content:'';width:15px;height:15px;border-radius:50%;background:var(--papel);border:2.5px solid var(--tinta)}
+.rcaja{flex:1;min-height:0;width:100%;position:relative}
+.rcaja svg{position:absolute;inset:0;width:100%;height:100%}
+#rueda{transform-origin:0 0;transform-box:view-box}
+.rueda-txt{font-family:var(--titulo);font-weight:800;fill:var(--tinta)}
+#btnGirar{cursor:pointer}
+.pie{flex:none;text-align:center;font-size:clamp(15px,1.7vw,18px);padding-top:6px;min-height:2em}
+.pie b{font-family:var(--titulo);font-weight:800;font-size:1.25em}
+/* pregunta */
+#vPregunta{width:100%;max-width:800px}
+.carta{background:var(--papel);color:var(--tinta);border-radius:22px;overflow:hidden;box-shadow:0 14px 0 rgba(0,0,0,.18)}
+.banda{padding:12px 26px;display:flex;align-items:center;justify-content:space-between;font-family:var(--titulo);font-weight:800;font-size:clamp(19px,2.2vw,24px);min-height:74px}
+.reloj{width:52px;height:52px;border-radius:50%;background:var(--tinta);color:var(--papel);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.reloj.prisa{background:var(--mal)}
+.preg{font-family:var(--titulo);font-weight:700;font-size:clamp(23px,3.1vw,36px);line-height:1.2;padding:clamp(16px,3vh,30px) 30px clamp(14px,2.6vh,26px)}
+.preg.larga{font-size:clamp(20px,2.5vw,29px)}
+.resps{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 26px 24px}
+.resp{border:2.5px solid var(--tinta);border-radius:14px;padding:clamp(11px,2vh,18px) 16px;font-size:clamp(18px,2.2vw,25px);font-weight:600;display:flex;align-items:center;gap:14px;text-align:left;line-height:1.15;background:var(--papel);color:var(--tinta);min-height:64px}
+.resp i{font-style:normal;font-family:var(--titulo);font-weight:800;font-size:20px;width:36px;height:36px;border-radius:50%;background:var(--tinta);color:var(--papel);display:flex;align-items:center;justify-content:center;flex:none}
+.resp.ok{background:var(--bien);border-color:var(--bien);color:#fff}
+.resp.ko{background:var(--mal);border-color:var(--mal);color:#fff}
+.resp.ok i,.resp.ko i{background:#fff;color:var(--tinta)}
+.resp.apag{opacity:.4}
+.veredicto{display:flex;align-items:center;gap:16px;padding:0 26px 22px;font-size:clamp(17px,2vw,21px);line-height:1.3}
+.veredicto p{flex:1}
+.veredicto b{font-family:var(--titulo);font-weight:800}
+.veredicto .boton{font-size:21px;white-space:nowrap}
+.veredicto{padding-bottom:10px}
+.disputa{padding:0 26px 16px;text-align:right}
+.disputa button{font-size:15.5px;color:var(--tinta);text-decoration:underline;text-underline-offset:3px;opacity:.75;padding:6px 0}
+/* elegir categoría */
+#vElige{width:100%;max-width:720px;text-align:center}
+#vElige h2{font-family:var(--titulo);font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.2;margin-bottom:8px}
+#vElige p{font-size:19px;margin-bottom:22px;opacity:.9}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.cats button{font-family:var(--titulo);font-weight:800;font-size:clamp(19px,2.3vw,24px);color:var(--tinta);padding:20px 14px;border-radius:16px;border:3px solid var(--tinta);box-shadow:0 5px 0 rgba(0,0,0,.28);flex:1 1 44%;max-width:360px}
+@media (orientation:portrait){
+  #juego{grid-template-columns:1fr;grid-template-rows:clamp(56px,7vh,76px) 1fr auto}
+  .top{grid-column:1}
+  .lado{border-left:0;border-top:1px solid var(--raya);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+  .lado.pocos{grid-template-columns:repeat(2,1fr)}
+  .jug{flex-direction:column;gap:3px;text-align:center;max-height:none;padding:8px 4px}
+  .nombre{flex:none;max-width:100%;font-size:15px}
+  .resps{grid-template-columns:1fr}
+}
+</style>
+<main id="juego" class="pant" hidden>
+  <header class="top"><div class="marca tit"><span id="logoTop"></span>Las 12 uvas</div><div class="turno" id="turno"></div><button class="menu" id="btnMenu">Menú</button></header>
+  <section class="zona">
+    <div id="vRuleta">
+      <div class="rcaja"><svg viewBox="-350 -350 700 700" role="img" aria-label="Ruleta de categorías"><g id="fondoRueda"></g><g id="rueda"></g><g id="centroRueda"></g></svg></div>
+      <p class="pie" id="pie"></p>
+    </div>
+    <div id="vTablero" hidden>
+      <div class="rcaja"><svg viewBox="-360 -360 720 720" role="img" aria-label="Tablero"><g id="tabBase"></g><g id="tabDin"></g></svg></div>
+      <div class="tbar"><span id="tDado"></span><p class="pie" id="pieT"></p><button class="boton" id="tabTirar">Tirar el dado</button></div>
+    </div>
+    <div id="vElige" hidden></div>
+    <div id="vPregunta" hidden></div>
+  </section>
+  <aside class="lado" id="marcador" aria-label="Marcador"></aside>
+</main>
+
+<!-- ============ FINAL ============ -->
+<style>
+#fin{overflow-y:auto;display:flex;padding:20px 24px}
+#confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.final{position:relative;text-align:center;max-width:820px;width:100%;margin:auto}
+.final h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:10px 0 6px}
+.final .sub{font-size:19px;opacity:.9;margin-bottom:14px}
+.podio{background:var(--papel);color:var(--tinta);border-radius:20px;padding:6px 20px;text-align:left;margin-bottom:20px}
+.podio div{display:flex;align-items:center;gap:14px;padding:5px 0;font-size:19px;font-weight:600;border-bottom:1.5px solid rgba(28,26,23,.12)}
+.podio div:last-child{border:0}
+.podio.dos{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;max-width:none}
+.podio.dos div:nth-last-child(2){border:0}
+@media (max-width:700px){.podio.dos{display:block}}
+.podio .pos{font-family:var(--titulo);font-weight:800;width:1.6em}
+.podio .nom{flex:1}
+.podio .tot{font-weight:400;opacity:.75;font-size:17px}
+.final .boton{font-size:22px;margin:0 6px 12px}
+</style>
+<main id="fin" class="pant" hidden><canvas id="confeti"></canvas><div class="final" id="finCont"></div></main>
+
+<!-- ============ MENÚ ============ -->
+<style>
+#modal{position:fixed;inset:0;background:rgba(5,22,17,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}
+.hoja{background:var(--papel);color:var(--tinta);border-radius:22px;padding:24px 26px;max-width:640px;width:100%;max-height:92vh;overflow-y:auto}
+.hoja h2{font-family:var(--titulo);font-weight:800;font-size:28px;margin-bottom:14px}
+.hoja p,.hoja li{font-size:18px;line-height:1.45}
+.hoja ul{padding-left:1.2em;margin-bottom:8px}
+.hoja li{margin-bottom:7px}
+.lista button{display:block;width:100%;text-align:left;font-size:20px;font-weight:600;padding:15px 16px;border-radius:12px;border:2.5px solid var(--tinta);margin-bottom:10px;color:var(--tinta)}
+.lista button.rojo{border-color:var(--mal);color:var(--mal)}
+.cerrar{margin-top:10px;font-size:19px}
+.corr{width:100%;border-collapse:collapse;margin-bottom:6px}
+.corr th{font-size:13px;font-weight:600;padding:4px 2px;line-height:1.1}
+.corr td{padding:5px 2px;text-align:center}
+.corr td:first-child{text-align:left;font-weight:600;font-size:17px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.corr button{min-width:44px;height:44px;border-radius:10px;border:2.5px solid var(--tinta);font-family:var(--titulo);font-weight:800;font-size:19px;color:var(--tinta)}
+</style>
+<div id="modal" hidden><div class="hoja" id="hoja" role="dialog" aria-modal="true"></div></div>
+
+<script src="preguntas-historia.js"></script>
+<script src="preguntas-deportes.js"></script>
+<script src="preguntas-cine.js"></script>
+<script src="preguntas-actualidad.js"></script>
+<script src="preguntas-ciencia.js"></script>
+<script src="preguntas-geografia.js"></script>
+<script>
+"use strict";
+/* ---------- Datos fijos ---------- */
+const CATS=[
+ {k:'his',n:'Historia de España',l:['Historia','de España'],c:'#8457D9',uva:'morada'},
+ {k:'dep',n:'Deportes',l:['Deportes'],c:'#F47B20',uva:'naranja'},
+ {k:'cin',n:'Cine y series',l:['Cine','y series'],c:'#E23B6D',uva:'rosa'},
+ {k:'act',n:'Actualidad y sucesos',l:['Actualidad','y sucesos'],c:'#2F80ED',uva:'azul'},
+ {k:'cie',n:'Ciencia y tecnología',l:['Ciencia','y tecnología'],c:'#F5C518',uva:'amarilla'},
+ {k:'geo',n:'Geografía',l:['Geografía'],c:'#19B7A8',uva:'verde'}];
+const Q=window.PREGUNTAS||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MAX_RACHA=3, CLAVE='uvas12_partida', CLAVE_USADAS='uvas12_usadas';
+
+/* ---------- Estado ---------- */
+let S={fase:'inicio',n:4,nombres:['','','','','','','',''],cfg:{modo:'ruleta',meta:2,tiempo:20,seguir:1,sonido:1},jug:[],turno:0,racha:0,rot:0,q:null,cat:null};
+let usadas={}; let girando=false, reloj=null;
+const EN_JUEGO=['ruleta','mover','elige','pregunta','resultado'];
+// La partida en curso se guarda aparte de los nombres y ajustes, para poder seguirla tras recargar.
+function guardar(){try{
+  if(EN_JUEGO.indexOf(S.fase)>=0)localStorage.setItem(CLAVE,JSON.stringify(S));
+  else if(S.fase=='fin')localStorage.removeItem(CLAVE);
+  localStorage.setItem(CLAVE+'_ajustes',JSON.stringify({n:S.n,nombres:S.nombres,cfg:S.cfg}))}catch(e){}}
+function borrarGuardada(){try{localStorage.removeItem(CLAVE)}catch(e){}}
+function leerAjustes(){try{const a=JSON.parse(localStorage.getItem(CLAVE+'_ajustes'));if(a&&a.cfg){S.n=a.n||S.n;S.nombres=a.nombres||S.nombres;S.cfg=Object.assign(S.cfg,a.cfg)}}catch(e){}}
+function leerGuardada(){try{const t=localStorage.getItem(CLAVE);return t?JSON.parse(t):null}catch(e){return null}}
+function leerUsadas(){try{usadas=JSON.parse(localStorage.getItem(CLAVE_USADAS))||{}}catch(e){usadas={}}}
+function guardarUsadas(){try{localStorage.setItem(CLAVE_USADAS,JSON.stringify(usadas))}catch(e){}}
+
+/* ---------- Sonido ---------- */
+let ac=null;
+function audio(){if(!S.cfg.sonido)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){ac=null}return ac}
+function nota(f,d,t0=0,tipo='sine',vol=.18){const a=S.cfg.sonido?ac:null;if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type=tipo;o.frequency.value=f;
+  const t=a.currentTime+t0;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sTic=()=>nota(1100,.04,0,'square',.07);
+const sBien=()=>{nota(660,.14);nota(880,.16,.12);nota(1320,.3,.25)};
+const sMal=()=>{nota(196,.28,0,'sawtooth',.13);nota(147,.4,.2,'sawtooth',.13)};
+const sCampanadas=()=>{for(let i=0;i<12;i++){nota(523,1.2,i*.42,'sine',.2);nota(1046,.9,i*.42,'sine',.07)}};
+
+/* ---------- Dibujo: racimo ---------- */
+function racimo(u,r,claro,meta){meta=meta||S.cfg.meta;const filas=meta==2?[5,4,3]:[3,2,1],d=r*2+2,w=filas[0]*d+2,h=(filas.length-1)*d*.87+d+10;
+  const tr=claro?'#1C1A17':'#FBF6E9';let s=0;
+  let o=`<svg class="racimo" width="${w}" height="${h}" viewBox="-1 -10 ${w} ${h}" aria-hidden="true"><path d="M${w/2-1},1 q2,-7 8,-9" fill="none" stroke="${tr}" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>`;
+  filas.forEach((n,f)=>{const x0=(filas[0]-n)*d/2;for(let i=0;i<n;i++,s++){const c=Math.floor(s/meta),on=(s%meta)<(u[c]||0);
+    o+=`<circle cx="${x0+i*d+r+1}" cy="${f*d*.87+r+1}" r="${r}" fill="${on?CATS[c].c:'none'}" stroke="${on?(claro?'#1C1A17':'none'):(claro?'rgba(28,26,23,.38)':'rgba(251,246,233,.4)')}" stroke-width="1.6"/>`}});
+  return o+'</svg>'}
+const total=j=>j.u.reduce((a,b)=>a+b,0);
+// Etiqueta de la ficha: la inicial; si dos jugadores empiezan igual, dos letras; si aun así coinciden, inicial y número.
+function inicial(j){const m=/^Jugador (\d)$/.exec(j.n);if(m)return m[1];
+  const letras=x=>Array.from(x.n.trim()),ini=x=>letras(x)[0].toUpperCase(),dos=x=>ini(x)+(letras(x)[1]||'').toLowerCase();
+  const iguales=S.jug.filter(x=>!/^Jugador \d$/.test(x.n)&&ini(x)==ini(j));
+  if(iguales.length<2)return esc(ini(j));
+  const mismas=iguales.filter(x=>dos(x)==dos(j));
+  return mismas.length<2?esc(dos(j)):esc(ini(j))+(mismas.indexOf(j)+1)}
+const objetivo=()=>6*S.cfg.meta;
+
+/* ---------- Dibujo: ruleta ---------- */
+const P=(r,a)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)],f2=n=>n.toFixed(2);
+function sector(r,a0,a1){const [x0,y0]=P(r,a0),[x1,y1]=P(r,a1);return `M0,0 L${f2(x0)},${f2(y0)} A${r},${r} 0 0 1 ${f2(x1)},${f2(y1)} Z`}
+function pintarRuleta(){const R=292;let h=`<circle r="${R+34}" fill="#0B3529"/><circle r="${R+22}" fill="#1C1A17"/>`;
+  for(let a=0;a<360;a+=15){const [x,y]=P(R+11,a);h+=`<circle cx="${f2(x)}" cy="${f2(y)}" r="5" fill="#FBF6E9"/>`}
+  $('fondoRueda').innerHTML=h;h='';
+  CATS.forEach((c,i)=>{const m=-90+i*60;h+=`<path d="${sector(R,m-30,m+30)}" fill="${c.c}" stroke="#1C1A17" stroke-width="5"/><g transform="rotate(${i*60})">`;
+    c.l.forEach((t,k)=>h+=`<text class="rueda-txt" x="0" y="${-R+74+k*38}" text-anchor="middle" font-size="${c.l.length==1?36:32}">${t}</text>`);h+='</g>'});
+  $('rueda').innerHTML=h;
+  $('centroRueda').innerHTML=`<path d="M-26,${-R-40} L26,${-R-40} L0,${-R+18} Z" fill="#FBF6E9" stroke="#1C1A17" stroke-width="5" stroke-linejoin="round"/>
+   <g id="btnGirar" role="button" tabindex="0" aria-label="Girar la ruleta"><circle r="92" fill="#1C1A17"/><circle r="80" fill="#FBF6E9"/><text class="rueda-txt" y="12" text-anchor="middle" font-size="36">Girar</text></g>`;
+  $('btnGirar').addEventListener('click',girar);
+  $('btnGirar').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();girar()}});
+  $('rueda').style.transform=`rotate(${S.rot}deg)`}
+
+/* ---------- Pantalla de inicio ---------- */
+const OPCIONES=[['oModo','modo'],['oMeta','meta'],['oTiempo','tiempo'],['oSeguir','seguir']];
+function pintarInicio(){
+  $('nJug').textContent=S.n;
+  const caja=$('nombres');
+  if(caja.children.length!=S.n){caja.innerHTML='';for(let i=0;i<S.n;i++){const e=document.createElement('input');e.id='nombre'+i;e.type='text';e.maxLength=14;e.autocomplete='off';
+    e.placeholder='Jugador '+(i+1);e.setAttribute('aria-label','Nombre del jugador '+(i+1));e.value=S.nombres[i]||'';e.addEventListener('input',()=>{S.nombres[i]=e.value});caja.appendChild(e)}}
+  OPCIONES.forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(S.cfg[k])))));
+  // Estimación a partir de partidas simuladas (6 de cada 10 aciertos, unos 40 s por pregunta)
+  const tab=S.cfg.modo=='tablero',dos=S.cfg.meta==2,preg=tab?(dos?32+34.5*S.n:21+15.2*S.n):(dos?17+10*S.n:9+3.5*S.n),min=Math.max(10,Math.round(preg*40/60/5)*5);
+  $('dura').innerHTML=`Duración aproximada con ${S.n} jugadores: <b>${min>=60?Math.floor(min/60)+' h'+(min%60?' '+min%60+' min':''):min+' min'}</b>`+(min>150?'. Es una partida muy larga: con 6 uvas o en modo ruleta se acorta mucho.':'.');
+  const g=leerGuardada();$('continuar').hidden=!(g&&g.fase&&g.fase!='inicio'&&g.fase!='fin'&&g.jug&&g.jug.length);
+}
+$('menos').onclick=()=>{if(S.n>2){S.n--;pintarInicio()}};
+$('mas').onclick=()=>{if(S.n<8){S.n++;pintarInicio()}};
+OPCIONES.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cfg[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;pintarInicio()}));
+$('empezar').onclick=()=>{audio();const g=leerGuardada();
+  if(!(g&&EN_JUEGO.indexOf(g.fase)>=0&&g.jug&&g.jug.length)){nuevaPartida();return}
+  abrir(`<h2>Hay una partida guardada</h2><p>Si empiezas una nueva, la guardada se borra.</p><br><div class="lista"><button id="siNueva" class="rojo">Empezar una partida nueva</button><button id="noNueva">Seguir con la guardada</button></div><button class="boton cerrar" id="mCerrar">Cancelar</button>`);
+  $('siNueva').onclick=()=>{$('modal').hidden=true;nuevaPartida()};$('noNueva').onclick=()=>{$('modal').hidden=true;$('continuar').click()};$('mCerrar').onclick=()=>{$('modal').hidden=true}};
+// Al volver a una partida se conserva la fase en la que estaba (misma pregunta, mismo turno); solo se reinicia el reloj.
+function reanudar(g){S=g;if(!S.cfg.modo)S.cfg.modo='ruleta';
+  (S.jug||[]).forEach(j=>{if(j.pos==null)j.pos=CENTRO});
+  if((S.fase=='pregunta'||S.fase=='resultado')&&!(S.q&&CATS[S.q.c]&&Q[CATS[S.q.c].k]&&Q[CATS[S.q.c].k][S.q.idx]))S.fase='ruleta';
+  if(S.fase=='mover'&&!S.dest)S.fase='ruleta';
+  if(S.fase=='elige'&&S.cat==null)S.fase='ruleta';
+  if(S.fase=='pregunta'){delete S.q.resto;S.q.t0=0;S.q.fin=S.cfg.tiempo?Date.now()+S.cfg.tiempo*1000:0}}
+$('continuar').onclick=()=>{const g=leerGuardada();if(g&&g.jug&&g.jug.length){reanudar(g);$('rueda').style.transition='none';$('rueda').style.transform=`rotate(${S.rot}deg)`;audio();mostrar()}};
+function nuevaPartida(){S.celebrado=0;S.jug=[];for(let i=0;i<S.n;i++)S.jug.push({n:(S.nombres[i]||'').trim()||('Jugador '+(i+1)),u:[0,0,0,0,0,0],pos:CENTRO});
+  S.dado=0;S.dest=null;S.aviso='';S.elige='';
+  S.turno=Math.floor(Math.random()*S.n);S.racha=0;S.q=null;S.cat=null;S.fase='ruleta';mostrar()}
+
+/* ---------- Mostrar según la fase ---------- */
+function mostrar(){
+  clearInterval(reloj);
+  $('inicio').hidden=S.fase!='inicio';$('juego').hidden=EN_JUEGO.indexOf(S.fase)<0;$('fin').hidden=S.fase!='fin';
+  if(S.fase=='inicio'){pintarInicio();guardar();return}
+  if(S.fase=='fin'){pintarFin();guardar();return}
+  const j=S.jug[S.turno];
+  $('logoTop').innerHTML=racimo([2,2,2,2,2,2],4.5,false,2);
+  $('turno').innerHTML=(S.fase=='pregunta'||S.fase=='resultado'?'Responde ':'Le toca a ')+`<b>${esc(j.n)}</b>`;
+  pintarMarcador();
+  const tab=S.cfg.modo=='tablero',enTab=tab&&(S.fase=='ruleta'||S.fase=='mover');
+  $('vRuleta').hidden=tab||S.fase!='ruleta';$('vTablero').hidden=!enTab;$('vElige').hidden=S.fase!='elige';
+  if(enTab){pintarTableroDin();$('pieT').innerHTML=S.fase=='mover'?`Ha salido un <b>${S.dado}</b>. Toca la casilla iluminada a la que quieres ir`:S.aviso=='tira'?'Casilla de «tira otra vez»: vuelve a tirar':completo(j)?`<b>${esc(j.n)}</b> tiene el racimo completo: al centro, a por la pregunta final`:S.racha>0?`¡Acierto! <b>${esc(j.n)}</b> vuelve a tirar`:'Tira el dado para mover tu ficha'}$('vPregunta').hidden=!(S.fase=='pregunta'||S.fase=='resultado');
+  if(S.fase=='ruleta'){$('pie').innerHTML=S.racha>0?`¡Acierto! <b>${esc(j.n)}</b> vuelve a girar`:'Toca «Girar» para saber de qué va tu pregunta'}
+  if(S.fase=='elige')pintarElige();
+  if(S.fase=='pregunta'||S.fase=='resultado')pintarPregunta();
+  guardar();
+}
+function pintarMarcador(){const m=$('marcador');m.classList.toggle('pocos',S.jug.length<=4);
+  m.innerHTML=S.jug.map((j,i)=>`<div class="jug ${i==S.turno?'activo':''}"><div class="ficha${inicial(j).length>1?' dos':''}">${inicial(j)}</div><div class="nombre${j.n.length>9?' largo':''}">${esc(j.n)}<span class="cuenta">${S.cfg.modo=='tablero'&&completo(j)?'Racimo completo':total(j)+' de '+objetivo()+' uvas'}</span></div>${racimo(j.u,S.cfg.meta==2?6.5:8.5,i==S.turno)}</div>`).join('')}
+
+/* ---------- Ruleta ---------- */
+function girar(){
+  if(girando||S.fase!='ruleta')return;girando=true;audio();
+  const i=Math.floor(Math.random()*6),jit=Math.random()*40-20,obj=-i*60+jit,d=(((obj-S.rot)%360)+360)%360;
+  S.rot=S.rot+360*4+d;
+  const quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,dur=quieto?0:4200,r=$('rueda');
+  r.style.transition=quieto?'none':'transform 4.2s cubic-bezier(.13,.62,.12,1)';r.style.transform=`rotate(${S.rot}deg)`;
+  $('pie').textContent='Girando…';
+  if(!quieto){let t=0,paso=55;while(t<3900){setTimeout(sTic,t);t+=paso;paso*=1.13}}
+  setTimeout(()=>{S.cat=i;const j=S.jug[S.turno];
+    $('pie').innerHTML=`Ha salido <b>${CATS[i].n}</b>`;
+    setTimeout(()=>{girando=false;if(j.u[i]>=S.cfg.meta){S.elige='grande';S.fase='elige';mostrar()}else preguntar(i)},quieto?300:950)},dur+80);
+}
+function pintarElige(){const j=S.jug[S.turno],tipo=S.elige||'grande';let tit,txt,ops;
+  if(tipo=='final'){tit=`Pregunta final para ${esc(j.n)}`;txt='El resto de jugadores elige la categoría. Si acierta, gana la partida.';ops=[0,1,2,3,4,5]}
+  else if(tipo=='centro'){tit=`${esc(j.n)} ha caído en el centro`;txt='Comodín: elige la categoría que quieras. Aquí no se gana uva.';ops=[0,1,2,3,4,5]}
+  else{tit=`${esc(j.n)} ya tiene ${S.cfg.meta==2?'las dos uvas':'la uva'} de ${CATS[S.cat].n}`;txt='Comodín: elige tú la categoría de la pregunta.';ops=CATS.map((x,i)=>i).filter(i=>j.u[i]<S.cfg.meta)}
+  $('vElige').innerHTML=`<h2>${tit}</h2><p>${txt}</p><div class="cats">`+ops.map(i=>`<button data-c="${i}" style="background:${CATS[i].c}">${CATS[i].n}</button>`).join('')+'</div>';
+  $('vElige').querySelectorAll('button').forEach(b=>b.onclick=()=>{audio();S.cat=+b.dataset.c;preguntar(S.cat,tipo=='final')})}
+
+/* ---------- Tablero: esfera de reloj. Anillo de 24 casillas y dos agujas (a las 10 y a las 2) que llevan al centro ---------- */
+const NC=24,PASO=4,GR=360/NC,CENTRO=24,TR0=236,TR1=306,RC=54;
+const AGUJAS=[{ang:210,anillo:20,nodos:[25,26,27],cats:[2,0,4]},{ang:-30,anillo:4,nodos:[28,29,30],cats:[3,5,1]}];
+const esUva=i=>i<NC&&i%PASO==0,esTira=i=>i<NC&&i%PASO==2;
+// Categoría de cada casilla (-1: centro y «tira otra vez»). En el anillo, tras la casilla grande g van g+2, «tira otra vez» y g+4.
+function catCasilla(i){if(i<NC){const g=Math.floor(i/PASO),r=i%PASO;return r==0?g:r==1?(g+2)%6:r==3?(g+4)%6:-1}
+  for(const a of AGUJAS){const k=a.nodos.indexOf(i);if(k>=0)return a.cats[k]}return -1}
+const VEC=(()=>{const v={};for(let i=0;i<NC;i++)v[i]=[(i+1)%NC,(i+NC-1)%NC];
+  AGUJAS.forEach(a=>{const c=[a.anillo].concat(a.nodos,[CENTRO]);for(let k=0;k<c.length-1;k++){(v[c[k]]=v[c[k]]||[]).push(c[k+1]);(v[c[k+1]]=v[c[k+1]]||[]).push(c[k])}});return v})();
+const completo=j=>total(j)>=objetivo();
+function anillo(r0,r1,a0,a1){const [x0,y0]=P(r1,a0),[x1,y1]=P(r1,a1),[x2,y2]=P(r0,a1),[x3,y3]=P(r0,a0);
+  return `M${f2(x0)},${f2(y0)} A${r1},${r1} 0 0 1 ${f2(x1)},${f2(y1)} L${f2(x2)},${f2(y2)} A${r0},${r0} 0 0 0 ${f2(x3)},${f2(y3)} Z`}
+function nodo(i){if(i==CENTRO)return{x:0,y:0,a:0};
+  if(i<NC){const a=-90+i*GR,[x,y]=P((TR0+TR1)/2,a);return{x,y,a}}
+  for(const g of AGUJAS){const k=g.nodos.indexOf(i);if(k>=0){const [x,y]=P(196.3-k*55.3,g.ang);return{x,y,a:g.ang}}}}
+function forma(i,attrs){if(i==CENTRO)return `<circle r="${RC}" ${attrs}/>`;
+  if(i<NC){const a=-90+i*GR,u=esUva(i);return `<path d="${anillo(u?TR0-12:TR0,u?TR1+12:TR1,a-GR/2,a+GR/2)}" ${attrs}/>`}
+  const n=nodo(i);return `<rect x="-25.5" y="-27" width="51" height="54" rx="9" transform="translate(${f2(n.x)},${f2(n.y)}) rotate(${n.a})" ${attrs}/>`}
+function pintarTableroBase(){let h=`<circle r="340" fill="#0B3529"/><circle r="${TR1+10}" fill="#1C1A17"/><circle r="${TR0-10}" fill="#114B3C"/>`;
+  for(let k=1;k<=12;k++){if(k==10||k==2)continue;const [x,y]=P(186,-90+k*30);h+=`<text class="rueda-txt" x="${f2(x)}" y="${f2(y+10)}" text-anchor="middle" font-size="27" style="fill:#FBF6E9" opacity=".28">${k}</text>`}
+  AGUJAS.forEach(g=>h+=`<rect x="0" y="-35" width="${TR0-6}" height="70" rx="12" transform="rotate(${g.ang})" fill="#1C1A17"/>`);
+  for(let i=0;i<NC;i++){const n=nodo(i);h+=forma(i,`fill="${esTira(i)?'#FBF6E9':CATS[catCasilla(i)].c}" stroke="#1C1A17" stroke-width="4"`);
+    if(esUva(i))h+=`<circle cx="${f2(n.x)}" cy="${f2(n.y)}" r="17" fill="#FBF6E9" stroke="#1C1A17" stroke-width="3.5" opacity=".55"/>`;
+    if(esTira(i))h+=`<g transform="translate(${f2(n.x)},${f2(n.y)}) rotate(${n.a+90})" opacity=".8"><rect x="-13" y="-13" width="26" height="26" rx="6" fill="#1C1A17"/><circle cx="-5.5" cy="-5.5" r="3" fill="#FBF6E9"/><circle cx="5.5" cy="5.5" r="3" fill="#FBF6E9"/></g>`}
+  AGUJAS.forEach(g=>g.nodos.forEach(n=>h+=forma(n,`fill="${CATS[catCasilla(n)].c}" stroke="#1C1A17" stroke-width="4"`)));
+  h+=`<circle r="${RC+9}" fill="#1C1A17"/>`+forma(CENTRO,`fill="#FBF6E9" stroke="#1C1A17" stroke-width="4"`);
+  $('tabBase').innerHTML=h}
+function svgDado(n,s){s=s||52;const p=s*.27,pt={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]}[n]||[];
+  return `<svg width="${s+8}" height="${s+12}" viewBox="${-s/2-4} ${-s/2-4} ${s+8} ${s+12}" aria-label="Dado: ${n}"><rect x="${-s/2}" y="${-s/2+5}" width="${s}" height="${s}" rx="${s*.2}" fill="rgba(0,0,0,.3)"/><rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="${s*.2}" fill="#FBF6E9" stroke="#1C1A17" stroke-width="3.5"/>`+
+    pt.map(q=>`<circle cx="${q[0]*p}" cy="${q[1]*p}" r="${s*.095}" fill="#1C1A17"/>`).join('')+'</svg>'}
+// Casillas a las que se llega con la tirada exacta, sin volver sobre los propios pasos.
+// Con el racimo completo se puede parar en el centro aunque sobren pasos.
+function destinos(pos,n,lleno){const out={};
+  (function ir(v,pasos,cam){if(pasos==0){out[v]=cam;return}
+    VEC[v].forEach(w=>{if(w==pos||cam.indexOf(w)>=0)return;const c2=cam.concat(w);
+      if(w==CENTRO&&lleno&&pasos>1&&!out[w])out[w]=c2;
+      ir(w,pasos-1,c2)})})(pos,n,[]);
+  return Object.keys(out).map(k=>({n:+k,cam:out[k]}))}
+function nombreCasilla(i,j){if(i==CENTRO)return completo(j)?'el centro: pregunta final':'el centro: comodín';if(esTira(i))return 'tira otra vez';
+  const c=catCasilla(i);return (esUva(i)?'casilla de uva de ':'')+CATS[c].n}
+function pintarTableroDin(){let h='';const eligiendo=S.fase=='mover'&&!girando&&S.dest,yo=S.jug[S.turno];
+  if(eligiendo)S.dest.forEach((d,k)=>h+=forma(d.n,`class="destino" data-d="${k}" role="button" tabindex="0" aria-label="Ir a ${nombreCasilla(d.n,yo)}" fill="${d.n==CENTRO||esTira(d.n)?'#1C1A17':'#fff'}" stroke="#fff" stroke-width="7" stroke-linejoin="round"`));
+  // fichas: las que comparten casilla se reparten dentro de ella; la del turno se dibuja la última
+  const por={};S.jug.forEach((j,i)=>{(por[j.pos]=por[j.pos]||[]).push(i)});const fichas=[];
+  Object.keys(por).forEach(c=>{const l=por[c],n=l.length,nd=nodo(+c);
+    l.forEach((i,k)=>{let x,y,r;
+      if(+c==CENTRO){r=n>5?11:n>3?13:15;if(n==1){x=0;y=0}else{const q=P(n>5?36:n>2?30:20,-90+k*360/n);x=q[0];y=q[1]}}
+      else{r=n>4?12:15;const filas=Math.ceil(n/2),rad=n==1?0:(k%2?14:-14),tan=(Math.floor(k/2)-(filas-1)/2)*(n>4?20:25),ar=nd.a*Math.PI/180;
+        x=nd.x+rad*Math.cos(ar)-tan*Math.sin(ar);y=nd.y+rad*Math.sin(ar)+tan*Math.cos(ar)}
+      fichas.push({i,x,y,r})})});
+  fichas.sort((a,b)=>(a.i==S.turno)-(b.i==S.turno)).forEach(q=>{const act=q.i==S.turno,r=q.r+(act?2:0);
+    h+=`<g class="ficha-t"><circle cx="${f2(q.x)}" cy="${f2(q.y+3)}" r="${r}" fill="rgba(0,0,0,.35)"/><circle cx="${f2(q.x)}" cy="${f2(q.y)}" r="${r}" fill="${act?'#1C1A17':'#FBF6E9'}" stroke="${act?'#FBF6E9':'#1C1A17'}" stroke-width="3"/><text class="rueda-txt" x="${f2(q.x)}" y="${f2(q.y+(inicial(S.jug[q.i]).length>1?r*.3:r*.36))}" text-anchor="middle" font-size="${inicial(S.jug[q.i]).length>1?r*.86:r+2}" style="fill:${act?'#FBF6E9':'#1C1A17'}">${inicial(S.jug[q.i])}</text></g>`});
+  const g=$('tabDin');g.innerHTML=h;
+  g.querySelectorAll('.destino').forEach(e=>{const ir=()=>mover(+e.dataset.d);e.addEventListener('click',ir);e.addEventListener('keydown',ev=>{if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();ir()}})});
+  $('tDado').innerHTML=svgDado(S.dado||5);$('tabTirar').hidden=!(S.fase=='ruleta'&&!girando)}
+function tirar(){if(girando||S.fase!='ruleta'||S.cfg.modo!='tablero')return;girando=true;audio();
+  const n=1+Math.floor(Math.random()*6),quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,j=S.jug[S.turno];
+  const fin=()=>{girando=false;S.dado=n;S.dest=destinos(j.pos,n,completo(j));S.fase='mover';mostrar()};
+  if(quieto){fin();return}
+  let k=0;$('pieT').textContent='Tirando…';$('tabTirar').hidden=true;
+  const iv=setInterval(()=>{S.dado=1+(S.dado+Math.floor(Math.random()*5))%6;$('tDado').innerHTML=svgDado(S.dado);sTic();if(++k>=9){clearInterval(iv);fin()}},80)}
+function mover(k){if(girando||S.fase!='mover'||!S.dest||!S.dest[k])return;girando=true;audio();
+  const j=S.jug[S.turno],cam=S.dest[k].cam.slice(),quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(quieto){j.pos=cam[cam.length-1];pintarTableroDin();setTimeout(llegar,250);return}
+  $('pieT').innerHTML='&nbsp;';
+  const paso=()=>{j.pos=cam.shift();sTic();pintarTableroDin();if(cam.length)setTimeout(paso,170);else setTimeout(llegar,650)};paso()}
+function llegar(){girando=false;S.dest=null;S.aviso='';const j=S.jug[S.turno],p=j.pos;
+  if(esTira(p)){S.aviso='tira';S.fase='ruleta';mostrar();return}
+  if(p==CENTRO){S.elige=completo(j)?'final':'centro';S.fase='elige';mostrar();return}
+  S.cat=catCasilla(p);
+  if(esUva(p)&&j.u[S.cat]>=S.cfg.meta&&!completo(j)){S.elige='grande';S.fase='elige';mostrar();return}
+  preguntar(S.cat)}
+$('tabTirar').onclick=tirar;
+
+/* ---------- Preguntas ---------- */
+function sacarPregunta(c){const k=CATS[c].k,lista=Q[k]||[];if(!lista.length)return null;
+  let u=usadas[k]||[];if(u.length>=lista.length)u=[];
+  const libres=[];for(let i=0;i<lista.length;i++)if(u.indexOf(i)<0)libres.push(i);
+  const idx=libres[Math.floor(Math.random()*libres.length)];u.push(idx);usadas[k]=u;guardarUsadas();return idx}
+function barajar(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function preguntar(c,final){const idx=sacarPregunta(c);
+  if(idx===null){S.fase='ruleta';mostrar();$('pie').textContent='No hay preguntas cargadas de esta categoría. Gira otra vez.';return}
+  S.q={c,idx,orden:barajar([0,1,2,3]),resp:null,fin:S.cfg.tiempo?Date.now()+S.cfg.tiempo*1000:0,uva:S.cfg.modo!='tablero'||esUva(S.jug[S.turno].pos),final:!!final,t0:Date.now()};S.fase='pregunta';mostrar()}
+function pintarPregunta(){const q=S.q,c=CATS[q.c],d=Q[c.k][q.idx],j=S.jug[S.turno],hecho=S.fase=='resultado';
+  const posBuena=q.orden.indexOf(0),acierto=hecho&&acertada(q);
+  let h=`<div class="carta"><div class="banda" style="background:${c.c}"><span>${c.n}</span>${q.final?'<span class="uva-aviso">Pregunta final</span>':S.cfg.modo=='tablero'&&q.uva?'<span class="uva-aviso">Casilla de uva</span>':''}${S.cfg.tiempo&&!hecho?'<span class="reloj tit" id="reloj"></span>':''}</div>
+   <div class="preg${d[0].length>95?' larga':''}">${esc(d[0])}</div><div class="resps">`;
+  q.orden.forEach((o,p)=>{let cl='resp';if(hecho){if(p===posBuena)cl+=' ok';else if(p===q.resp)cl+=' ko';else cl+=' apag'}
+    h+=`<button class="${cl}" data-p="${p}" ${hecho?'disabled':''}><i>${hecho&&p===posBuena?'✓':hecho&&p===q.resp?'✕':'ABCD'[p]}</i>${esc(d[1+o])}</button>`});
+  h+='</div>';
+  if(hecho){let t;const bien=q.forzado=='bien'?'<b>Dada por buena.</b>':'<b>¡Correcto!</b>';
+    if(acierto&&q.final)t=`${bien} ${esc(j.n)} gana la partida.`;
+    else if(acierto){t=q.gano?`${bien} ${esc(j.n)} se lleva una uva ${c.uva}.`:bien;
+      if(S.cfg.modo=='tablero'&&q.gano&&completo(j))t+=' Racimo completo: ahora, al centro.';
+      if(!q.fin_partida)t+=sigueJugando()?(S.cfg.modo=='tablero'?' Vuelve a tirar.':' Vuelve a girar.'):(S.cfg.seguir==1&&S.racha>=MAX_RACHA?' Tres aciertos seguidos: pasa el turno.':'')}
+    else t=(q.forzado=='mal'?'<b>Acierto anulado.</b>':(q.resp===-1?'<b>Se acabó el tiempo.</b>':'<b>Fallo.</b>')+` La respuesta correcta era «${esc(d[1])}».`)+(q.final?' Tendrá que salir del centro y volver a entrar.':' Pasa el turno.');
+    h+=`<div class="veredicto"><p>${t}</p><button class="boton" id="sigue">Continuar</button></div>
+     <div class="disputa"><button id="disputa">¿No estáis de acuerdo? ${acierto?'Anular este acierto':'Darla por buena'}</button></div>`}
+  h+='</div>';$('vPregunta').innerHTML=h;
+  if(hecho){$('sigue').onclick=avanzar;$('disputa').onclick=()=>{audio();q.forzado=acertada(q)?'mal':'bien';aplicar(q.forzado=='bien');mostrar()}}
+  else{$('vPregunta').querySelectorAll('.resp').forEach(b=>b.onclick=()=>responder(+b.dataset.p));
+    if(S.cfg.tiempo){let ult=-1;const tic=()=>{const s=Math.max(0,Math.ceil((q.fin-Date.now())/1000)),e=$('reloj');if(!e)return;e.textContent=s;e.classList.toggle('prisa',s<=5);
+        if(s!==ult){if(s<=5&&s>0)sTic();ult=s}if(s<=0)responder(-1)};tic();reloj=setInterval(tic,200)}}}
+const sigueJugando=()=>S.cfg.seguir==2||(S.cfg.seguir==1&&S.racha<MAX_RACHA);
+function responder(p){if(S.fase!='pregunta'||S.q.resp!==null)return;
+  if(p>=0&&Date.now()-(S.q.t0||0)<400)return; // evita que un doble toque en la pantalla anterior responda sin querer
+  clearInterval(reloj);audio();
+  const q=S.q,ok=p===q.orden.indexOf(0);q.resp=p;q.rachaAntes=S.racha;aplicar(ok);if(ok)sBien();else sMal();
+  S.fase='resultado';mostrar()}
+// ¿Cuenta como acertada? Lo que respondió, salvo que en la mesa se haya decidido lo contrario.
+const acertada=q=>q.forzado?q.forzado=='bien':q.resp===q.orden.indexOf(0);
+// Deshace el efecto que tuviera la respuesta y aplica el resultado indicado (uva, racha y final de partida).
+function aplicar(bien){const q=S.q,j=S.jug[S.turno];
+  if(q.gano){j.u[q.c]=Math.max(0,j.u[q.c]-1);q.gano=0}q.fin_partida=0;
+  if(bien){S.racha=(q.rachaAntes||0)+1;if(q.uva&&j.u[q.c]<S.cfg.meta){j.u[q.c]++;q.gano=1}
+    if(S.cfg.modo=='tablero'?q.final:total(j)>=objetivo())q.fin_partida=1}
+  else S.racha=0}
+function avanzar(){const q=S.q,acierto=acertada(q);audio();
+  if(q.fin_partida){S.ganador=S.turno;S.fase='fin';S.q=null;mostrar();return}
+  if(S.cfg.modo!='tablero'){const g=S.jug.findIndex(completo);if(g>=0){S.ganador=g;S.celebrado=0;S.fase='fin';S.q=null;mostrar();return}}
+  S.aviso='';if(!(acierto&&sigueJugando())){S.turno=(S.turno+1)%S.jug.length;S.racha=0}
+  S.q=null;S.fase='ruleta';mostrar()}
+
+/* ---------- Final ---------- */
+function pintarFin(){const g=S.jug[S.ganador],orden=S.jug.map((j,i)=>({j,i})).sort((a,b)=>(b.i==S.ganador)-(a.i==S.ganador)||total(b.j)-total(a.j));
+  $('finCont').innerHTML=`${racimo(g.u,S.cfg.meta==2?12:15,false)}<h1 class="tit">¡${esc(g.n)} se ha comido las ${objetivo()} uvas!</h1><p class="sub">Feliz año a todos. Así ha quedado la partida:</p>
+   <div class="podio${orden.length>4?' dos':''}">${orden.map((o,k)=>`<div><span class="pos">${k+1}.º</span><span class="nom">${esc(o.j.n)}</span><span class="tot">${total(o.j)} ${total(o.j)==1?"uva":"uvas"}</span>${racimo(o.j.u,5.5,true)}</div>`).join('')}</div>
+   <button class="boton" id="otra">Otra partida</button><button class="boton sec" id="cambiar">Cambiar jugadores</button>`;
+  $('finCont').querySelector('.racimo').style.margin='0 auto';
+  $('otra').onclick=()=>{audio();nuevaPartida()};$('cambiar').onclick=()=>{S.fase='inicio';mostrar()};
+  if(!S.celebrado){S.celebrado=1;sCampanadas();confeti()}}
+function confeti(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cv=$('confeti'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const p=[];for(let i=0;i<150;i++)p.push({x:Math.random()*cv.width,y:-Math.random()*cv.height,v:2+Math.random()*4,s:5+Math.random()*7,c:CATS[i%6].c,g:Math.random()*6,w:Math.random()*.2-.1});
+  const t0=Date.now();(function paso(){x.clearRect(0,0,cv.width,cv.height);p.forEach(q=>{q.y+=q.v;q.g+=q.w;q.x+=Math.sin(q.g);x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,q.s,0,7);x.fill()});
+    if(Date.now()-t0<7000&&S.fase=='fin')requestAnimationFrame(paso);else x.clearRect(0,0,cv.width,cv.height)})()}
+
+/* ---------- Menú ---------- */
+let corrigiendo=false;
+function abrir(h){ // con una pregunta abierta, el reloj se para mientras el menú está a la vista
+  if(S.fase=='pregunta'&&S.cfg.tiempo&&S.q&&S.q.resto==null){clearInterval(reloj);S.q.resto=S.q.fin-Date.now()}
+  $('hoja').innerHTML=h;$('modal').hidden=false}
+function cerrar(){if($('modal').hidden)return;$('modal').hidden=true;
+  const pausa=S.fase=='pregunta'&&S.q&&S.q.resto!=null;if(pausa){S.q.fin=Date.now()+S.q.resto;delete S.q.resto}
+  if(corrigiendo){corrigiendo=false;trasCorregir()}else if(pausa)mostrar()}
+// Tras corregir el marcador a mano, se recalcula lo que dependía de las uvas.
+function trasCorregir(){const j=S.jug[S.turno],tab=S.cfg.modo=='tablero';if(!j){mostrar();return}
+  if(tab){
+    if(S.q&&S.q.final&&!completo(j)){S.q.final=false;S.q.fin_partida=0}
+    if(S.fase=='mover')S.dest=destinos(j.pos,S.dado,completo(j));
+    if(S.fase=='elige'){if(j.pos==CENTRO)S.elige=completo(j)?'final':'centro';
+      else if(completo(j)||j.u[S.cat]<S.cfg.meta){preguntar(S.cat);return}}
+  }else if(S.fase!='pregunta'){
+    const g=completo(j)?S.turno:S.jug.findIndex(completo);
+    if(g>=0){clearInterval(reloj);S.ganador=g;S.celebrado=0;S.fase='fin';S.q=null}
+    else{if(S.q)S.q.fin_partida=0;if(S.fase=='elige'&&j.u[S.cat]<S.cfg.meta){preguntar(S.cat);return}}}
+  mostrar()}
+$('modal').addEventListener('click',e=>{if(e.target.id=='modal')cerrar()});
+$('btnMenu').onclick=()=>{if(!girando)menu()};
+function menu(){abrir(`<h2>Menú</h2><div class="lista"><button id="mReglas">Cómo se juega</button><button id="mCorr">Corregir el marcador</button>
+  <button id="mSon">Sonido: ${S.cfg.sonido?'activado':'apagado'}</button><button id="mFin" class="rojo">Terminar esta partida</button></div><button class="boton cerrar" id="mCerrar">Volver al juego</button>`);
+  $('mCerrar').onclick=cerrar;$('mReglas').onclick=reglas;$('mCorr').onclick=corregir;
+  $('mSon').onclick=()=>{S.cfg.sonido=S.cfg.sonido?0:1;guardar();menu()};
+  $('mFin').onclick=()=>{abrir(`<h2>¿Terminar la partida?</h2><p>Se borra el marcador y volvéis a la pantalla de inicio.</p><br><div class="lista"><button id="siFin" class="rojo">Sí, terminar</button><button id="noFin">No, seguir jugando</button></div>`);
+    $('siFin').onclick=()=>{corrigiendo=false;$('modal').hidden=true;clearInterval(reloj);borrarGuardada();S.fase='inicio';S.q=null;S.jug=[];mostrar()};$('noFin').onclick=cerrar}}
+function reglas(){const m=S.cfg.meta,tab=S.cfg.modo=='tablero',sig=S.cfg.seguir==2?' (mientras sigas acertando)':S.cfg.seguir==1?' (como mucho, 3 aciertos seguidos)':'',falla=`Si fallas${S.cfg.tiempo?' o se acaba el tiempo':''}, pasa el turno.`;
+  abrir(`<h2>Cómo se juega</h2><ul>`+(tab?`
+  <li>Todas las fichas salen del centro. En tu turno tiras el dado y tocas la casilla iluminada a la que quieres ir.</li>
+  <li>Respondes una pregunta de la categoría de la casilla. ${S.cfg.seguir?'Si aciertas, vuelves a tirar'+sig+'. ':''}${falla}</li>
+  <li>Las uvas solo se ganan acertando en las seis casillas grandes. Si ya tienes ${m==2?'las dos uvas':'la uva'} de esa casilla, es comodín: eliges categoría.</li>
+  <li>Las casillas blancas con un dado son «tira otra vez». El centro, antes de completar el racimo, es comodín sin uva.</li>
+  <li>Con el racimo completo hay que volver al centro (no hace falta la tirada exacta). Allí los demás eligen la categoría de tu pregunta final: si aciertas, ganas; si fallas, sales y vuelves a entrar.</li>`:`
+  <li>En tu turno, toca «Girar». La ruleta decide la categoría de tu pregunta.</li>
+  <li>Si aciertas, ganas una uva del color de esa categoría${S.cfg.seguir?' y vuelves a girar'+sig:''}. ${falla}</li>
+  <li>Si sale una categoría en la que ya tienes ${m==2?'las dos uvas':'la uva'}, es comodín: eliges tú la categoría.</li>`)+`
+`+(tab?'':`
+  <li>Gana quien complete antes su racimo: ${m==2?'12 uvas, dos':'6 uvas, una'} de cada categoría.</li>`)+`
+  <li>Si hay discusión con una respuesta, debajo del resultado podéis anular el acierto o darla por buena. En el menú también se puede corregir el marcador a mano.</li></ul><button class="boton cerrar" id="mCerrar">Entendido</button>`);$('mCerrar').onclick=cerrar}
+function corregir(){let h='<h2>Corregir el marcador</h2><p>Toca un número para cambiar las uvas de esa categoría.</p><br><table class="corr"><tr><th></th>'+CATS.map(c=>`<th style="color:${c.c};filter:brightness(.72)">${c.l.join('<br>')}</th>`).join('')+'</tr>';
+  S.jug.forEach((j,i)=>{h+=`<tr><td>${esc(j.n)}</td>`+CATS.map((c,k)=>`<td><button data-j="${i}" data-c="${k}" style="background:${j.u[k]?c.c:'transparent'}">${j.u[k]}</button></td>`).join('')+'</tr>'});
+  abrir(h+'</table><button class="boton cerrar" id="mCerrar">Hecho</button>');corrigiendo=true;
+  $('hoja').querySelectorAll('.corr button').forEach(b=>b.onclick=()=>{const j=S.jug[+b.dataset.j],k=+b.dataset.c;j.u[k]=(j.u[k]+1)%(S.cfg.meta+1);pintarMarcador();guardar();corregir()});
+  $('mCerrar').onclick=cerrar}
+
+/* ---------- Arranque ---------- */
+function arrancar(d){leerUsadas();
+  if(d&&d.fase)reanudar(d);else leerAjustes();
+  $('logoIni').innerHTML=racimo([2,2,2,2,2,2],9,false,2);pintarRuleta();pintarTableroBase();mostrar()}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(arrancar);else arrancar((hot&&hot.data)||{});
+window.uvas={get S(){return S},mostrar};
+</script>
+</body>
+</html>
