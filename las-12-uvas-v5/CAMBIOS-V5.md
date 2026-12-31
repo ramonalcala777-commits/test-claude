@@ -46,3 +46,8 @@ La cámara abre baja, bordea la plataforma, sube y retrocede hasta encuadrar a l
 ## Rendimiento
 Perfiles **Automático**, **Alto** y **Ligero**. Automático baja primero la resolución interna del 3D, después los reflejos, haces y público.
 Los textos y retratos de la interfaz son HTML y no pierden nitidez.
+
+## Sonido al cerrar y volver a entrar
+En algunos aparatos el sistema deja parado el motor de sonido cuando se cierra o se minimiza la aplicación. El juego lo vigila: comprueba que
+el reloj de audio avanza y, si no, muestra «Toca aquí para recuperar el sonido» y rehace el motor con el primer toque. Si en otra partida se
+dejó el sonido apagado, el telón lo avisa y permite activarlo.

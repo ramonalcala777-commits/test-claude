@@ -1,29 +1,29 @@
-# Las 12 uvas V4 · pruebas realizadas (31-12-2026)
+# Las 12 uvas V5 · pruebas realizadas (31-12-2026)
 
-Automáticas, con Chrome dirigido por guion sobre una copia local. El plató 3D se probó con WebGL por software (lento pero fiel);
-las reglas, en modo `?2d` (misma lógica). Todas terminaron sin errores de consola ni de red.
+Tres entornos: **(R)** reglas con Chrome dirigido por guion en modo `?2d`; **(3D)** Chrome con WebGL por software, 1280×720;
+**(P)** portátil real con Windows, Chrome y gráfica Intel Iris Xe, ventana de 1920×945, versión publicada.
 
-| Qué | Resultado |
-|---|---|
-| Seis jugadores con fotos: presentación completa | 7 locuciones (`recibamos` + seis nombres), 3,1 s entre nombres, 28 s hasta poder jugar; ningún panel visible antes de anunciarse el turno |
-| Sin fotos, con nombre no grabado («Pepe») y nombres largos | Iniciales en atril, pantalla y podio; con «Pepe» el presentador calla y el nombre sale en pantalla |
-| Saltar la presentación a mitad | No suena ningún nombre después del salto |
-| Revancha | Presentación breve (12 s con sorteo), sin desvelar el turno; uvas a cero y fotos con su dueño |
-| Ruleta a 6 y a 12 uvas, tablero a 6 y a 12 uvas (partidas completas automáticas) | 19, 51, 73 y 130 preguntas; todas llegan al final |
-| Acierto, fallo, tiempo agotado, corrección en los dos sentidos, partida guardada, recarga a mitad | Correcto (casos B1–B6 y prueba de disputa) |
-| Comodín con cinco opciones («Ciencia y tecnología» ya ganada) y con una sola pendiente | Panel sin solapes; con una sola, va directa y la anuncia |
-| Final ganada con corrección antes de guardar (anular y volver a dar por buena) | El palmarés solo se escribe al confirmar; una sola victoria |
-| Seis locuciones de categoría, por todas las vías de ruleta (12) y de tablero (12) | 24 de 24 anunciadas una sola vez |
-| Lectura desactivada | El reloj arranca al aparecer las opciones |
-| Lectura activada (voz simulada) | Reloj parado mientras lee; arranca al acabar o con «Saltar lectura»; si la voz no arranca, arranca solo a los 2 s |
-| Doble pulsación en una respuesta | Una sola uva |
-| Pausa con el menú y reanudación | El reloj no avanza y no suenan voces atrasadas |
-| Pregunta decisiva | Dos latidos y 2,0 s de suspense |
-| Frases ligadas a hechos | «¡Tres aciertos seguidos!» al tercero; «¡A Juanjo solo le falta una uva!» con su aviso |
-| Partida real sin atajos (4 jugadores, 16 preguntas, 2 correcciones manuales) | Preguntas contadas = historial (16); aciertos del historial = suma por jugador = uvas (12); palmarés +1; premios coherentes; postal con «Especial Nochevieja 2026» y opción de fotos |
-| Modo demostración (`?demo`) | Palmarés, partida guardada y preguntas usadas del dispositivo, intactos |
-| 1280×720 y 1920×1080 en 3D | Presentación, pregunta larga (no desborda), comodín, reloj, felicitación y podio sin solapes |
-| Sin conexión | 270 archivos guardados; partida completa sin red, con plató y locuciones |
-| Sin WebGL y con pérdida de contexto a mitad | Sigue en 2D hasta el final, conservando el marcador |
+| Qué | Dónde | Resultado |
+|---|---|---|
+| Misma pregunta, mismo jugador, una vez acertada y otra fallada; fotograma a mitad del suspense | R y 3D | Marcador, leyenda, turno, avisos, texto accesible, uvas y racha idénticos antes y durante. Mismos sonidos en el mismo orden. En 2D la imagen solo cambia en la zona de respuestas; en 3D, además, el confeti y las bombillas, que van con el tiempo y no con el resultado |
+| Triple pulsación en la respuesta | R y 3D | Se aplica una vez |
+| Recarga a mitad del suspense | R | La uva se aplica al volver, una sola vez |
+| Corrección manual de la decisiva: anular y reponer | R y 3D | Uvas y racha vuelven a su valor exacto; doble pulsación al confirmar: una victoria en el palmarés |
+| Comodín seguido de pregunta decisiva | R | El panel del comodín ya no está cuando sale el aviso |
+| Reloj de 20 s, 30 s y sin límite | R | Al verse las cuatro opciones quedan 20 y 30; tras 3 s de menú abierto el reloj no avanza; sin límite no hay reloj |
+| Lectura activada (voz simulada) | R | El tiempo arranca al terminar o al saltarla |
+| Color y categoría por cuatro vías (ruleta, tablero, comodín, decisiva) | R | 24 de 24 parejas: locución, rótulo y pregunta coinciden, incluida Rosa · Cine y series forzada |
+| Ruleta y tablero, 6 y 12 uvas, partidas completas | R | Todas llegan al final sin errores |
+| 2, 5 y 8 jugadores; saltar la presentación | R | Turno oculto hasta el sorteo; ninguna voz pendiente después de saltar |
+| Repetición: ver entera y dejarla acabar | R | Datos y palmarés idénticos antes y después |
+| Saltar campanadas | R | Llega al resumen sin voces atrasadas |
+| Revancha | R | Uvas a cero, turno oculto, palmarés sin duplicar |
+| Texto más largo del juego (267 caracteres) a 1920×1080 | R | Sin recortes ni desplazamiento |
+| Movimiento reducido | R | Va directa al resumen y a la partida; sin errores |
+| Partida real con correcciones: historial, estadísticas y palmarés | R | Cuadran |
+| Sin conexión | R | Partida completa sin red, con plató y voces |
+| Sin WebGL y con pérdida de contexto | R | Sigue en 2D conservando el marcador |
+| El sistema deja mudo el motor de sonido al cerrar y volver (simulado) | R | Lo detecta, lo rehace y la música continúa |
+| Rendimiento | P | Apertura 53, presentación 52, tablero 55, ruleta 60, ruleta girando 45, pregunta 38, suspense 51, apagón 58, campanadas y felicitación 60, nombre en luces 41, podio 32 imágenes por segundo. Perfil Automático, una medición de 1,5 a 6 s por escena, 6 fotos cargadas |
 
 No probado: ver `PENDIENTE.md`.
