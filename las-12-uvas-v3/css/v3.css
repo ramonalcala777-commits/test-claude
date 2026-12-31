@@ -177,3 +177,9 @@ html.p3d .fin-ante:not(.cambia)+.fin-reloj{visibility:hidden}
 .destino:focus-visible{outline:none;stroke:#F5C518;stroke-width:11}
 @media (max-width:560px){.conoce,.prueba-cat{grid-template-columns:1fr}}
 @media (orientation:portrait){.zona{overflow-y:auto;justify-content:flex-start}#vPregunta,#vElige{margin:auto 0}}
+html.p3d .sorteo{height:92vh;display:flex;flex-direction:column;justify-content:space-between;align-items:center}html.p3d .sor-pie{background:rgba(3,14,11,.7);padding:.25em 1.2em;border-radius:99px}html.p3d .sor-pie:empty{display:none}
+/* el retrato del jugador que juega se sigue viendo entero (con su aro dorado) */
+.jug.activo .ficha.foto,.ficha.foto{background-color:var(--papel);background-size:cover;background-position:center;background-repeat:no-repeat;color:transparent}
+.jug.activo .ficha.foto{border-color:var(--oro);box-shadow:0 0 0 3px var(--oro),0 0 18px rgba(232,193,90,.8)}
+.jug.activo::before{left:auto;right:12px;top:0;transform:translateY(-55%)}
+.ficha{width:clamp(42px,3.5vw,66px);height:clamp(42px,3.5vw,66px)}

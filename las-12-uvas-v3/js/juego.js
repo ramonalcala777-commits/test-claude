@@ -607,7 +607,7 @@ function avanzar(){const q=S.q,acierto=acertada(q),j=S.jug[S.turno];Son.tocar();
   if(S.cfg.modo!='tablero'){const g=S.jug.findIndex(completo);if(g>=0){S.ganador=g;S.celebrado=0;S.fase='fin';S.q=null;mostrar();return}}
   const sigue=()=>{S.aviso='';const cambia=!(acierto&&sigueJugando());if(cambia){S.turno=(S.turno+1)%S.jug.length;S.racha=0}S.q=null;S.fase='ruleta';mostrar();if(cambia)cambioTurno();else Son.fx('clic1')};
   if(S.cfg.modo=='tablero'&&acierto&&q.gano&&completo(j)&&!quieto()){girando=true;racimoCompleto(j).then(()=>{girando=false;sigue()})}else sigue()}
-function cambioTurno(){const j=S.jug[S.turno];Son.fx('turno');Voz.nombre(Math.random()<.5?'turno':'toca',j,{p:.6,espera:.25})||Voz.di('turno',{espera:.2});plato('turno',S.turno);
+function cambioTurno(){const j=S.jug[S.turno];Son.fx('turno');Voz.nombre(Math.random()<.5?'turno':'toca',j,{forzar:1,espera:.25})||Voz.di('turno',{forzar:1,espera:.2});   // siempre se dice a quién le tocaplato('turno',S.turno);
   const e=document.querySelector('#marcador .jug.activo');if(e&&!quieto())e.classList.add('entra-turno')}
 
 /* ---------- Final ---------- */

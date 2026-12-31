@@ -40,7 +40,7 @@ const Voz=(()=>{
   // Rótulo de apoyo cuando una locución obligatoria no puede sonar.
   function rotulo(t){const e=document.getElementById('subt');if(!e||!t)return;e.textContent=t;e.hidden=false;clearTimeout(e._tm);e._tm=setTimeout(()=>{e.hidden=true},3200)}
   // Voz del propio dispositivo, como alternativa. Resuelve al terminar o a los 4 s, lo que llegue antes.
-  function local(texto){return new Promise(res=>{try{const sy=window.speechSynthesis;if(!sy||!texto){res(false);return}
+  function local(texto){return new Promise(res=>{try{const sy=window.speechSynthesis;if(!sy||!texto||X.mudo||Son.estado().ctx!='running'){res(false);return}
     const u=new SpeechSynthesisUtterance(texto.replace(/[¡!]/g,''));u.lang='es-ES';u.rate=1.05;const v=sy.getVoices().find(v=>/^es(-|_)ES/i.test(v.lang))||sy.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;
     let h=false;const fin=x=>{if(!h){h=true;res(x)}};u.onend=()=>fin(true);u.onerror=()=>fin(false);setTimeout(()=>fin(true),4000);sy.speak(u)}catch(e){res(false)}})}
   /* Locución obligatoria: reproduce los clips seguidos. Devuelve una promesa que se cumple cuando acaba el último

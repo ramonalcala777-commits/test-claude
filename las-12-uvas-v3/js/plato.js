@@ -6,7 +6,7 @@
 import * as THREE from '../lib/three.module.min.js';
 import {Reflector} from '../lib/Reflector.js';
 import {RoomEnvironment} from '../lib/RoomEnvironment.js';
-import * as D from './plato-led.js?v=32';
+import * as D from './plato-led.js?v=33';
 
 const K = 5 / 340, Y0 = .5, YT = .64, YR = 1.0, ORO = 0xffc960, RAD = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -150,7 +150,7 @@ function construirTelones() { const tex = D.textura(D.terciopelo(), {wrapS: THRE
   [-1, 1].forEach(l => { const t = malla(new THREE.PlaneGeometry(6, 17), std({map: tex, roughness: .85, side: THREE.DoubleSide}), [l * 9.1, 8.3, 6.4]); t.rotation.y = -l * 28 * RAD; esc.add(t); }); }
 
 /* ---------- atriles: tantos como jugadores, con retrato (o iniciales), nombre y racimo ---------- */
-function posAtril(i, n) { const paso = Math.min(30, 200 / Math.max(1, n - 1)), a = (i - (n - 1) / 2) * paso * RAD; return V(10.6 * Math.sin(a), 0, .6 - 8 * Math.cos(a)); }
+function posAtril(i, n) { const paso = Math.min(30, 200 / Math.max(1, n - 1)), a = (i - (n - 1) / 2) * paso * RAD; return V(10.6 * Math.sin(a), 0, -1 - 8 * Math.cos(a)); }
 function rehacerAtriles(n) { while (gAtriles.children.length) gAtriles.remove(gAtriles.children[0]); atriles = [];
   const esm = fis({color: 0x0c5c47, roughness: .1, metalness: .1, clearcoat: 1, transparent: true, opacity: .93, emissive: 0x0a4032, emissiveIntensity: .5});
   for (let i = 0; i < n; i++) { const g = new THREE.Group(), p = posAtril(i, n); g.position.copy(p); g.scale.setScalar(1.45); g.lookAt(0, 0, 13);
