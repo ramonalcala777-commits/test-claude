@@ -8,7 +8,7 @@
    Los archivos se descargan y descodifican la primera vez que hacen falta, y la música vieja se suelta para no llenar la memoria. */
 const Son=(()=>{
   const RUTA='audio/',MAN=(window.AUDIO_MANIFIESTO||{}).musica||{};
-  const BASE={musica:.8,efectos:1,ambiente:.8,voz:1.7},MAX_SEG_MUSICA=280;
+  const BASE={musica:.8,efectos:.85,ambiente:.8,voz:1.7},MAX_SEG_MUSICA=210; // niveles de mezcla de cada canal y segundos de música que se guardan descodificados
   let ctx=null,N=null,mus=null,deseada=null,opDeseada=null,vozAct=null,despierto=false;
   const bufs=new Map(),pend=new Map(),fallos={},usoMus=[];
 

@@ -453,7 +453,7 @@ function responder(p){const q=S.q;if(S.fase!='pregunta'||!q||q.resp!==null||!q.l
   // suspense: la respuesta elegida queda marcada y hay un redoble antes de descubrir si es buena (más largo si se juega la partida)
   const ms=q.dec?1800:Math.round(800*ritmo());
   revelando=true;girando=true;if(fx.uva)fx.oculta={j:S.turno,c:q.c};mostrar();
-  Son.fx('elegir');fx.susp=Son.fx(q.dec?'suspense_largo':'suspense');
+  Son.fx('elegir');fx.susp=Son.fx(q.dec?'suspense_largo':'suspense',{vol:q.dec?.8:.7});
   setTimeout(()=>{if(S.q!==q)return;if(fx.susp&&!q.dec&&ritmo()<1)fx.susp.parar(.05);revelar()},ms)}
 function revelar(){const q=S.q;revelando=false;girando=false;if(!q||S.fase!='resultado')return;
   const ok=acertada(q);fx.res=ok?'ok':'ko';if(fx.uva&&!quieto())fx.oculta={j:S.turno,c:q.c};mostrar();secuenciaResultado(ok)}
@@ -493,7 +493,7 @@ function avanzar(){const q=S.q,acierto=acertada(q),j=S.jug[S.turno];Son.tocar();
   if(S.cfg.modo!='tablero'){const g=S.jug.findIndex(completo);if(g>=0){S.ganador=g;S.celebrado=0;S.fase='fin';S.q=null;mostrar();return}}
   const sigue=()=>{S.aviso='';const cambia=!(acierto&&sigueJugando());if(cambia){S.turno=(S.turno+1)%S.jug.length;S.racha=0}S.q=null;S.fase='ruleta';mostrar();if(cambia)cambioTurno();else Son.fx('clic1')};
   if(S.cfg.modo=='tablero'&&acierto&&q.gano&&completo(j)&&!quieto()){girando=true;racimoCompleto(j).then(()=>{girando=false;sigue()})}else sigue()}
-function cambioTurno(){const j=S.jug[S.turno];Son.fx('turno');Voz.di('turno',{espera:.2});aviso('Turno de '+esc(j.n),{cl:'turno',dur:Math.round(1050*ritmo())});
+function cambioTurno(){const j=S.jug[S.turno];Son.fx('turno',{vol:.6});Voz.di('turno',{espera:.2});aviso('Turno de '+esc(j.n),{cl:'turno',dur:Math.round(1050*ritmo())});
   const e=document.querySelector('#marcador .jug.activo');if(e&&!quieto())e.classList.add('entra-turno')}
 
 /* ---------- Final ---------- */
