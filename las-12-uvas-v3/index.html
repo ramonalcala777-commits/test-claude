@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las 12 uvas</title>
+<meta name="description" content="Las 12 uvas: concurso de preguntas de Nochevieja para jugar en grupo, de 2 a 8 jugadores, con ruleta o tablero.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Las 12 uvas">
+<meta name="theme-color" content="#0B3529">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='11' r='6' fill='%238457D9'/%3E%3Ccircle cx='22' cy='11' r='6' fill='%23F47B20'/%3E%3Ccircle cx='16' cy='21' r='6' fill='%23F5C518'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fuentes.css?v=31">
+<link rel="stylesheet" href="css/juego.css?v=31">
+<link rel="stylesheet" href="css/v2.css?v=31">
+<link rel="stylesheet" href="css/v3.css?v=31">
+</head>
+<body>
+
+<!-- ============ TELÓN: el primer toque abre el espectáculo (y permite que el navegador suene) ============ -->
+<div id="telon" role="button" tabindex="0" aria-label="Entrar en Las 12 uvas">
+  <i class="tel-izq"></i><i class="tel-der"></i>
+  <div class="tel-centro"><span id="telonLogo"></span><p class="tit tel-tit">Las 12 uvas</p><p class="tel-toca">Toca para abrir el telón</p><p class="tel-nota">Con sonido se disfruta mucho más: sube el volumen</p></div>
+</div>
+<!-- ============ PORTADA ============ -->
+<main id="portada" class="pant">
+  <div class="focos" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="port">
+    <div class="port-txt">
+      <p class="port-ante"><span id="galaTxt">Especial Nochevieja</span> <span id="anio"></span> <button class="gala-ed" id="galaEd" aria-label="Cambiar el título de la gala">Cambiar título</button></p>
+      <h1 class="tit port-tit"><span>Las</span><span>12</span><span>uvas</span></h1>
+      <p class="port-sub">El concurso de las campanadas: seis categorías, 600 preguntas y un racimo por llenar antes que nadie.</p>
+      <div class="port-bot"><button class="boton gordo" id="jugar">Jugar</button><button class="boton sec" id="seguir" hidden>Seguir con la partida guardada</button><button class="boton sec" id="btnAV">Sonido y espectáculo</button><button class="boton sec" id="btnPalm">Palmarés</button></div>
+    </div>
+    <div class="port-reloj" id="portReloj"></div>
+  </div>
+</main>
+
+<!-- ============ INICIO ============ -->
+<main id="inicio" class="pant" hidden>
+  <div class="ini">
+    <button class="volver" id="volver">Volver a la portada</button>
+    <h1 class="tit"><span id="logoIni"></span>Las 12 uvas</h1>
+    <p class="sub">El concurso de Nochevieja. Gira la ruleta o tira el dado, acierta la pregunta y llévate una uva. Gana quien complete antes su racimo; en el tablero, además, hay que volver al centro y acertar la pregunta final.</p>
+    <h2>¿Quién juega?</h2>
+    <div class="cuantos"><button id="menos" aria-label="Un jugador menos">−</button><b id="nJug">4</b><button id="mas" aria-label="Un jugador más">+</button><span>jugadores o equipos</span></div>
+    <div class="nombres" id="nombres"></div>
+    <div class="fotos-bar"><label class="boton sec3">Importar paquete familiar<input type="file" id="fImporta" accept=".json,application/json" hidden></label><button class="boton sec3" id="fExporta">Guardar paquete</button><button class="boton sec3" id="fBorra">Borrar fotos</button><label class="marca-rec"><input type="checkbox" id="fRec"> Recordar las fotos en este dispositivo</label></div>
+    <p class="fotos-nota" id="fNota">Toca el círculo de cada jugador para ponerle su foto. Las fotos se quedan en este dispositivo: no se suben a internet.</p>
+    <h2>Modo de juego</h2>
+    <div class="opc" id="oModo">
+      <button data-v="ruleta">Ruleta<small>giras y respondes, más ágil</small></button>
+      <button data-v="tablero">Tablero<small>dado y fichas, más largo</small></button>
+    </div>
+    <h2>Duración de la partida</h2>
+    <div class="opc" id="oMeta">
+      <button data-v="2">12 uvas<small>2 por categoría, partida larga</small></button>
+      <button data-v="1">6 uvas<small>1 por categoría, partida rápida</small></button>
+    </div>
+    <h2>Tiempo para responder</h2>
+    <div class="opc" id="oTiempo"><button data-v="20">20 segundos</button><button data-v="30">30 segundos</button><button data-v="0">Sin límite</button></div>
+    <h2>Si aciertas</h2>
+    <div class="opc" id="oSeguir">
+      <button data-v="1">Sigues jugando<small>hasta 3 aciertos seguidos</small></button>
+      <button data-v="2">Sigues sin límite<small>hasta que falles</small></button>
+      <button data-v="0">Pasa el turno<small>una pregunta por turno</small></button>
+    </div>
+    <p class="dura" id="dura"></p>
+    <div class="arranque"><button class="boton" id="empezar">Empezar la partida</button><button class="boton sec" id="continuar" hidden>Seguir con la partida guardada</button></div>
+  </div>
+</main>
+
+<!-- ============ JUEGO ============ -->
+<main id="juego" class="pant" hidden>
+  <aside class="ley" id="leyenda" aria-label="Las seis categorías"></aside>
+  <div class="turno sr" id="turno" aria-live="polite"></div><button class="menu" id="btnMenu">Menú</button>
+  <section class="zona">
+    <div id="vRuleta">
+      <div class="rcaja"><svg viewBox="-350 -350 700 700" role="img" aria-label="Ruleta de categorías"><g id="fondoRueda"></g><g id="rueda"></g><g id="centroRueda"></g></svg></div>
+      <p class="pie" id="pie"></p>
+    </div>
+    <div id="vTablero" hidden>
+      <div class="rcaja"><svg viewBox="-360 -360 720 720" role="img" aria-label="Tablero"><g id="tabBase"></g><g id="tabDin"></g></svg></div>
+      <p class="destino-rot" id="destRot" hidden></p>
+      <div class="tbar"><span id="tDado"></span><p class="pie" id="pieT"></p><button class="boton" id="tabTirar">Tirar el dado</button></div>
+    </div>
+    <div id="vElige" hidden></div>
+    <div id="vPregunta" hidden></div>
+  </section>
+  <aside class="lado" id="marcador" aria-label="Marcador"></aside>
+</main>
+
+<!-- ============ FINAL ============ -->
+<main id="fin" class="pant" hidden><canvas id="confeti"></canvas><div class="final" id="finCont"></div></main>
+
+<!-- ============ MENÚ ============ -->
+<div id="modal" hidden><div class="hoja" id="hoja" role="dialog" aria-modal="true"></div></div>
+
+<!-- ============ ESPECTÁCULO: portada, efectos y animaciones ============ -->
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<div id="fx" hidden></div>
+<div id="avisos" aria-live="polite"></div>
+<div id="subt" role="status" hidden></div>
+<div id="dado3d" hidden></div>
+<canvas id="fxc"></canvas>
+
+<!-- Datos -->
+<script src="js/datos/preguntas-historia.js?v=31"></script>
+<script src="js/datos/preguntas-deportes.js?v=31"></script>
+<script src="js/datos/preguntas-cine.js?v=31"></script>
+<script src="js/datos/preguntas-actualidad.js?v=31"></script>
+<script src="js/datos/preguntas-ciencia.js?v=31"></script>
+<script src="js/datos/preguntas-geografia.js?v=31"></script>
+<script src="js/audio-manifiesto.js?v=31"></script>
+<script src="js/voz-catalogo.js?v=31"></script>
+<script src="js/precache-lista.js?v=31"></script>
+<!-- Módulos (el orden importa) -->
+<script src="js/ajustes.js?v=31"></script>
+<script src="js/audio.js?v=31"></script>
+<script src="js/voz.js?v=31"></script>
+<script src="js/estadisticas.js?v=31"></script>
+<script src="js/fotos.js?v=31"></script>
+<script src="js/juego.js?v=31"></script>
+<script src="js/final.js?v=31"></script>
+<script src="js/arranque.js?v=31"></script>
+<script type="module" src="js/plato.js?v=31"></script>
+</body>
+</html>
