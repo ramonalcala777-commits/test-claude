@@ -26,9 +26,10 @@ Con 8 jugadores de nombre largo, marcador «3 seguidas» y la pregunta más larg
 
 **7. Fotos.** Dos jugadores de nombre parecido («Laura» y «Laura M.»), un retrato vertical, otro horizontal con ampliación y una persona sin foto: cada foto queda unida a su jugador (identificadores distintos), aparece en marcador, atriles, presentación, sorteo, podio y postal (con y sin fotos), sigue con su dueño tras la revancha y se borra con «Borrar fotos» (también del almacenamiento). El paquete familiar se importa de una vez. El repositorio y la web no contienen ninguna foto.
 
+**8. Demostración grabada** en el portátil de Ramón con Edge oculto (gráfica Intel Iris Xe, 1600 × 900), con el sonido interno del juego: entrada, concursantes con foto, ruleta (Ciencia y tecnología, comodín de Historia, fallo y tiempo agotado), tablero (dado, casilla, acierto y fallo), decisiva de Geografía, campanadas y podio. 3 min 56 s. Las 7 locuciones de categoría de la grabación constan como reproducidas en el registro. La captura salió a unas 19 imágenes por segundo (el juego en directo va a 57–60).
+
 ## No probadas o pendientes (no se dan por superadas)
 - **Escucha.** Nadie ha oído todavía las locuciones nuevas ni la mezcla con música; están verificadas por transcripción y por el registro.
-- **Demostración grabada con sonido de la V3:** no se ha podido grabar en el entorno A (3 imágenes por segundo). Pendiente de decidir si se graba en el portátil.
 - **Tele por HDMI, mando a distancia, iPad/Safari y móviles reales.**
 - **Calidad automática:** programada (resolución interna y reflejos), pero en el portátil no ha hecho falta que actúe y no se ha visto bajar.
 - **Lectores de pantalla y sesiones de más de una hora.**
