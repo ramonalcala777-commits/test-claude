@@ -37,7 +37,7 @@ const Son=(()=>{
   function cargar(ruta){
     if(bufs.has(ruta))return Promise.resolve(bufs.get(ruta));
     if(pend.has(ruta))return pend.get(ruta);
-    const p=fetch(RUTA+ruta+'.mp3').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()})
+    const p=fetch(RUTA+ruta+'.mp3?v=3').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()})
       .then(a=>new Promise((ok,ko)=>{const c=crear();if(!c){ko(new Error('sin audio'));return}const pr=c.decodeAudioData(a,ok,ko);if(pr&&pr.catch)pr.catch(()=>{})}))
       .then(b=>{bufs.set(ruta,b);pend.delete(ruta);return b})
       .catch(e=>{pend.delete(ruta);fallos[ruta]=String(e&&e.message||e);return null});
