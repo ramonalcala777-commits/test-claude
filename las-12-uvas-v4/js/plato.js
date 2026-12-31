@@ -6,7 +6,7 @@
 import * as THREE from '../lib/three.module.min.js';
 import {Reflector} from '../lib/Reflector.js';
 import {RoomEnvironment} from '../lib/RoomEnvironment.js';
-import * as D from './plato-led.js?v=40';
+import * as D from './plato-led.js?v=41';
 
 const K = 5 / 340, Y0 = .5, YT = .64, YR = 1.0, ORO = 0xffc960, RAD = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -228,10 +228,10 @@ function cuadro() { requestAnimationFrame(cuadro); if (!P.listo || document.hidd
   for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += real; const t = Math.min(1, a.t / a.dur); a.paso(t); if (t >= 1) { anims.splice(i, 1); a.fin && a.fin(); } }
   seguirCamara(real, real); const T = ahora / 1000;
   acento.lerp(acentoObj, 1 - Math.exp(-dt * 6)); luzAcento.color.copy(acento); oscuro += (objOscuro - oscuro) * (1 - Math.exp(-dt * 4));
-  const luz = 1 - oscuro * .86; ambiente.intensity = .5 * luz; sol.intensity = 1.5 * luz; luzAcento.intensity = 60 * (1 - oscuro * .6); esc.environmentIntensity = .5 * (1 - oscuro * .75); led.mat.color.setScalar(1 - oscuro * .7); halos.material.opacity = 1 - oscuro * .8;
+  const luz = 1 - oscuro * .86; ambiente.intensity = .5 * luz; sol.intensity = 1.5 * luz; luzAcento.intensity = 60 * (1 - oscuro * .6); esc.environmentIntensity = .5 * (1 - oscuro * .75); led.mat.color.setScalar(1 - (led.rot && led.rot.grande ? Math.min(oscuro, .18) : oscuro) * .7);   // con un retrato grande en pantalla, la pantalla no se apaga: la cara se tiene que ver bien halos.material.opacity = 1 - oscuro * .8;
   tiras.forEach((t, i) => { t.material.color.copy(acento).multiplyScalar((t.userData.base + (t.userData.pulso || 0)) * (1 - oscuro * .5)); t.userData.pulso = Math.max(0, (t.userData.pulso || 0) - dt * 1.6); });
   const b = Math.floor(T * (U.girando && plano == 'juego' ? 9 : 3.5)) % 3; bombMat.forEach((m, k) => m.color.copy(acento).multiplyScalar(k == b ? 1.35 : .32));
-  haces.forEach(h => { const u = h.userData; if (u.obj) { const d = u.obj.clone().sub(h.position).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), d); h.quaternion.slerp(q, 1 - Math.exp(-real * 5)); h.children[0].material.opacity = .3; ultMov = ahora; }
+  haces.forEach(h => { const u = h.userData; if (u.obj) { const d = u.obj.clone().sub(h.position).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), d); h.quaternion.slerp(q, 1 - Math.exp(-real * 5)); h.children[0].material.opacity = .13; ultMov = ahora; }
     else { h.rotation.x += (u.bz * 6 + Math.sin(T * u.f + u.a) * .16 - h.rotation.x) * .1; h.rotation.y *= .9; h.rotation.z += (-u.bx * 6 + Math.cos(T * u.f * .8 + u.a) * .16 - h.rotation.z) * .1; h.children[0].material.opacity = .11 * (1 - oscuro * .8); } });
   publico.forEach((p, i) => { p.g.position.y = p.y + Math.sin(T * 1.3 + i) * .015; });
   if (logo) { const o = logo.userData; o.k = (o.k == null ? 1 : o.k) + ((o.fuera || U.S.fase == 'elige' ? 0 : 1) - (o.k == null ? 1 : o.k)) * (1 - Math.exp(-real * 5)); logo.position.y = 6.1 + Math.sin(T * .5) * .05 + (1 - o.k) * 7; logo.visible = o.k > .02; if (o.k > .02 && o.k < .98) ultMov = ahora; }
