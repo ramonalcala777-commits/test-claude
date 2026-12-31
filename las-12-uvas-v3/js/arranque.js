@@ -12,6 +12,8 @@ addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName;
   if(k=='Escape'){if(modal)cerrar();else if(capaFx){if($('fx').onclick)$('fx').onclick()}else if(EN_JUEGO.indexOf(S.fase)>=0)$('btnMenu').click();return}
   if(modal)return;
   if(capaFx){if(si&&$('fx').onclick){e.preventDefault();$('fx').onclick()}return}
+  if(k.indexOf('Arrow')==0&&!capaFx&&EN_JUEGO.indexOf(S.fase)>=0){const l=Array.from(S.fase=='pregunta'?document.querySelectorAll('#vPregunta .resp:not(:disabled)'):S.fase=='elige'?document.querySelectorAll('#vElige button'):S.fase=='mover'?document.querySelectorAll('#tabDin .destino'):S.fase=='resultado'?document.querySelectorAll('#sigue'):[]);
+    if(l.length){e.preventDefault();let i=l.indexOf(document.activeElement);const d=k=='ArrowRight'?1:k=='ArrowLeft'?-1:k=='ArrowDown'?(S.fase=='mover'?1:2):(S.fase=='mover'?-1:-2);i=i<0?0:(i+d+l.length*2)%l.length;l[i].focus()}return}
   if(S.fase=='pregunta'&&k.length==1){const p='abcd'.indexOf(k)>=0?'abcd'.indexOf(k):'1234'.indexOf(k);if(p>=0){e.preventDefault();responder(p);return}}
   if(S.fase=='elige'&&k.length==1&&'123456'.indexOf(k)>=0){const b=$('vElige').querySelectorAll('button')['123456'.indexOf(k)];if(b)b.click();return}
   if(!si)return;

@@ -1,57 +1,56 @@
-# Las 12 uvas · versión 2
+# Las 12 uvas · versión 3
 
-Concurso de preguntas de Nochevieja para jugar en grupo (2 a 8 jugadores) en una tableta, un ordenador o una tele.
-Es una web estática: no necesita servidor propio, claves ni conexión a servicios externos durante la partida.
-La versión 1 sigue intacta en la carpeta `las-12-uvas/`.
+Concurso de preguntas de Nochevieja para jugar en familia (2 a 8 jugadores o equipos) en una tele, un ordenador o una tableta,
+ahora en un plató de televisión en tres dimensiones. Es una web estática: no necesita servidor propio, cuentas ni claves,
+y durante la partida no consulta ningún servicio externo. Las versiones 1 y 2 siguen intactas en sus carpetas.
 
 ## Cómo abrirlo
-Tiene que servirse por http(s) (GitHub Pages, o en local `python3 -m http.server` dentro de esta carpeta).
-Abierto como archivo suelto (`file://`) el juego funciona, pero el navegador no deja cargar el sonido.
+Tiene que servirse por http(s): GitHub Pages (subcarpeta `las-12-uvas-v3/`) o, en local, `python3 -m http.server` dentro de esta carpeta.
+Añadiendo `?2d` a la dirección se juega sin el plató 3D (misma lógica, locuciones y leyenda). Con `?dev` se escribe en la consola el registro de locuciones.
 
 ## Estructura
 ```
 index.html              página (solo el marcado)
-css/fuentes.css         tipografías incrustadas (Bitter y Fira Sans)
-css/juego.css           estilos de base
-css/v2.css              telón, portada, avisos, categorías, suspense, reloj, final y menú de sonido
-js/datos/               las 600 preguntas, un archivo por categoría
-js/audio-manifiesto.js  puntos de bucle y duraciones de la música
-js/voz-catalogo.js      frases del presentador (grupo -> frases) y frases con nombre (VOZ_NOMBRES)
-js/precache-lista.js    lista de archivos que se guardan para jugar sin conexión (generada)
-js/ajustes.js           ajustes (X), perfiles, calidad automática, palmarés y guardado sin conexión
-js/audio.js             motor de sonido (Son): buses música/efectos/ambiente/voz, fundidos, limitador
-js/voz.js               presentador (Voz): probabilidades y descansos por tipo de frase
-js/estadisticas.js      estadísticas por jugador y premios del final
-js/juego.js             núcleo: estado, reglas, ruleta, tablero, preguntas, efectos y menú
-js/final.js             final de Nochevieja: campanadas, fuegos, podio y premios
-js/arranque.js          teclado (modo tele), arranque y registro del servicio sin conexión
-sw.js                   servicio que sirve lo guardado cuando no hay red
-manifest.webmanifest    datos para «Añadir a pantalla de inicio»
-iconos/                 icono de la app
-audio/musica/           banda sonora (MP3; cada pieza tiene dos versiones, _1 y _2, que se alternan)
-audio/sfx/              efectos (MP3)
-audio/voz/              frases del presentador (MP3, una por id; las de nombre son n_<nombre>_<tipo>)
-herramientas/audio/elevenlabs/  programas que cortan, nivelan y montan los audios generados con ElevenLabs
-herramientas/audio/     (resto) programas de los pocos sonidos de interfaz hechos a mano
-herramientas/lista-precache.py  regenera js/precache-lista.js
+css/juego.css, v2.css   estilos de base heredados
+css/v3.css              diseño para tele, leyenda, avisos, fotos y capa HTML sobre el plató
+js/datos/               las 600 preguntas, un archivo por categoría (sin cambios)
+js/ajustes.js           ajustes, perfiles, palmarés, guardado sin conexión, «Probar las seis categorías» y «Conocer las categorías»
+js/audio.js             motor de sonido (Son): buses música/efectos/público/voz, bajada automática al hablar, limitador
+js/voz.js               presentador (Voz): comentarios de ambiente y locuciones OBLIGATORIAS con registro
+js/voz-catalogo.js      frases del presentador y frases con nombre
+js/fotos.js             fotos de los concursantes: editor de encuadre, paquete familiar, todo en el dispositivo
+js/juego.js             núcleo: estado único de la partida, reglas, ruleta, tablero, preguntas, comodines, avisos y menú
+js/final.js             campanadas, podio, premios y postal de recuerdo
+js/arranque.js          teclado y mando (flechas, Intro, A–D), arranque y registro del servicio sin conexión
+js/plato.js             plató 3D (Three.js): decorado, luces, cámaras, ruleta, tablero, dado, fichas y atriles
+js/plato-led.js         texturas dibujadas por programa: pantalla con la Puerta del Sol, reloj, logotipo, atriles
+lib/                    Three.js r170 (MIT) y dos complementos suyos (Reflector, RoomEnvironment)
+audio/                  música, efectos y voz (MP3)
+sw.js, manifest…        funcionamiento sin conexión e instalación como app
+herramientas/           programas auxiliares (lista de precarga y tratamiento de los audios)
 ```
 
-## Añadir o cambiar una frase del presentador
-1. Graba el MP3 y déjalo en `audio/voz/<id>.mp3`.
-2. Añade `{id, t: texto, d: segundos}` al grupo que toque en `js/voz-catalogo.js`.
-Cuándo y con qué frecuencia habla cada grupo está en la tabla `REGLAS` de `js/voz.js`.
+## Cómo se relacionan las piezas
+Un único estado (`S` en `js/juego.js`) gobierna todo. El sonido, la voz, la interfaz y el plató solo lo leen.
+El azar (ruleta, dado, preguntas) se decide en la lógica y nunca depende de los fotogramas: si una animación se salta
+o el plató falla, el resultado y el marcador son los mismos. Si WebGL no está o se pierde, se quita la clase `p3d` y sigue el 2D.
 
-## Nombres que dice el presentador
-Solo dice los nombres grabados: Virginia, Laura, Paco, Adela, Ramón y Juanjo (mira la primera palabra del nombre, sin importar mayúsculas ni tildes).
-Con cualquier otro nombre usa las frases generales, sin nombrar a nadie.
-Para añadir uno: grabar las siete frases (`turno, toca, empieza, gana, bien, decide, racha`) como `audio/voz/n_<nombre>_<tipo>.mp3` y apuntarlo en `VOZ_NOMBRES`.
+## Categorías
+Hay un solo catálogo (`CATS` en `js/juego.js`): identificador, nombre, color, nombre del color, símbolo, locución y efecto.
+Toda pregunta entra por `preguntar()` → `presentar()` → `anunciar()`, que dice «¡Color! Categoría» exactamente una vez
+(`Voz.obligatoria`). Los comentarios de ambiente nunca pueden silenciarla; si el audio falla hay rótulo y voz del dispositivo.
+`Voz.registro` guarda pregunta, origen, categoría, archivo, inicio, fin y motivo de fallo o cancelación.
 
-## Sin conexión
-La primera vez que se abre con internet, el juego guarda todo (unos 15 MB) en el dispositivo; el menú «Sonido y espectáculo» dice cuándo ha terminado.
-Después funciona sin red. Tras cambiar archivos hay que ejecutar `python3 herramientas/lista-precache.py`; si cambia un sonido sin cambiar de nombre, subir además el número de `uvas12v2-c1` en `sw.js` y `js/ajustes.js`.
+## Fotos
+Se cargan en el juego (círculo junto a cada nombre) o importando un «paquete familiar» (.json). Se guardan solo en el
+dispositivo (clave `uvas12v3_familia`), se pueden borrar y no forman parte de esta web. Sin fotos, se usan las iniciales.
 
-## Teclado
-A B C D (o 1 2 3 4) responden · Espacio o Intro: girar, tirar, continuar, saltar · 1 a 6 eligen categoría en los comodines ·
-Esc abre o cierra el menú · M silencia · F pantalla completa.
+## Datos guardados
+La V3 escribe solo en claves `uvas12v3_*` y en la caché `uvas12v3-c1`. La primera vez copia (sin borrar) ajustes, palmarés
+y preguntas ya usadas de la V2.
 
-Más información: `CAMBIOS-V2.md` (qué hay de nuevo), `PRUEBAS.md` (qué se ha probado y qué no), `PENDIENTE.md` (limitaciones) y `LICENCIAS.md`.
+## Teclado y mando
+Flechas para moverse entre respuestas, categorías y casillas · Intro o Espacio: acción principal · A–D o 1–4 responden
+· 1–6 eligen categoría · Esc: menú · M: silencio · F: pantalla completa.
+
+Más información: `CAMBIOS-V3.md`, `PRUEBAS.md`, `PENDIENTE.md` y `LICENCIAS.md`.

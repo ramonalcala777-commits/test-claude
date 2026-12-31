@@ -13,6 +13,8 @@ export function fondoLED() {
   const {W, H} = LED, c = lienzo(W, H), x = c.getContext('2d'), r = azar(11);
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#03101c'); g.addColorStop(.55, '#0a3a3a'); g.addColorStop(1, '#0f5a48'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   for (let i = 0; i < 420; i++) { x.globalAlpha = .25 + r() * .7; x.fillStyle = '#fbf6e9'; const s = .8 + r() * 2; x.fillRect(r() * W, r() * H * .62, s, s); } x.globalAlpha = 1;
+  [[.08, .3, 150, '#ffe9a8'], [.2, .2, 100, '#ffd98a'], [.33, .38, 70, '#fff'], [.56, .3, 80, '#ffe9a8'], [.9, .26, 130, '#ffd98a'], [.97, .46, 60, '#fff']].forEach(([fu, fv, R, col]) => { x.save(); x.translate(fu * W, fv * H); x.strokeStyle = col; x.lineCap = 'round';
+    for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2 + r(), l0 = R * (.25 + r() * .2), l1 = R * (.75 + r() * .25); x.globalAlpha = .5 + r() * .4; x.lineWidth = 2 + r() * 2; x.beginPath(); x.moveTo(Math.cos(a) * l0, Math.sin(a) * l0); x.lineTo(Math.cos(a) * l1, Math.sin(a) * l1 + l1 * .08); x.stroke(); } x.restore(); }); x.globalAlpha = 1;
   // tejados lejanos
   const base = H * .93;
   const bloque = (bx, w, h, col, luz) => { x.fillStyle = col; x.fillRect(bx, base - h, w, h + 60);

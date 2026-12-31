@@ -271,6 +271,10 @@ $('menos').onclick=()=>{if(S.n>2){S.n--;Son.fx('clic2');pintarInicio()}};
 $('mas').onclick=()=>{if(S.n<8){S.n++;Son.fx('clic1');pintarInicio()}};
 OPCIONES.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cfg[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;Son.fx('selec');pintarInicio()}));
 $('empezar').onclick=()=>{audio();const g=leerGuardada();
+  // la primera vez se ofrece conocer los seis colores (también está en el menú)
+  let visto=1;try{visto=localStorage.getItem('uvas12v3_visto');localStorage.setItem('uvas12v3_visto','1')}catch(e){}
+  if(!visto&&!(g&&EN_JUEGO.indexOf(g.fase)>=0)){abrir(`<h2>Antes de empezar</h2><p>¿Queréis ver en medio minuto las seis categorías y sus colores?</p><br><div class="lista"><button id="siCat">Conocer las categorías</button><button id="noCat">Jugar ya</button></div>`);
+    $('siCat').onclick=()=>conocerCategorias(()=>nuevaPartida(),'Las seis categorías');$('noCat').onclick=()=>{cerrar();nuevaPartida()};return}
   if(!(g&&EN_JUEGO.indexOf(g.fase)>=0&&g.jug&&g.jug.length)){nuevaPartida();return}
   abrir(`<h2>Hay una partida guardada</h2><p>Si empiezas una nueva, la guardada se borra.</p><br><div class="lista"><button id="siNueva" class="rojo">Empezar una partida nueva</button><button id="noNueva">Seguir con la guardada</button></div><button class="boton cerrar" id="mCerrar">Cancelar</button>`);
   $('siNueva').onclick=()=>{$('modal').hidden=true;nuevaPartida()};$('noNueva').onclick=()=>{$('modal').hidden=true;$('continuar').click()};$('mCerrar').onclick=()=>{$('modal').hidden=true}};
@@ -631,9 +635,9 @@ function trasCorregir(){const j=S.jug[S.turno],tab=S.cfg.modo=='tablero';if(!j){
   mostrar()}
 $('modal').addEventListener('click',e=>{if(e.target.id=='modal')cerrar()});
 $('btnMenu').onclick=()=>{if(girando||(S.fase=='pregunta'&&S.q&&!S.q.listo))return;Son.fx('clic1');menu()};
-function menu(){abrir(`<h2>Menú</h2><div class="lista"><button id="mReglas">Cómo se juega</button><button id="mCorr">Corregir el marcador</button>
+function menu(){abrir(`<h2>Menú</h2><div class="lista"><button id="mReglas">Cómo se juega</button><button id="mCats">Las seis categorías</button><button id="mCorr">Corregir el marcador</button>
   <button id="mAV">Sonido y espectáculo</button><button id="mPalm">Palmarés</button><button id="mSon">${X.mudo?'Activar el sonido':'Silenciar'}</button><button id="mFin" class="rojo">Terminar esta partida</button></div><button class="boton cerrar" id="mCerrar">Volver al juego</button>`);
-  $('mCerrar').onclick=cerrar;$('mReglas').onclick=reglas;$('mCorr').onclick=corregir;$('mAV').onclick=()=>ajustesAV(menu);$('mPalm').onclick=palmares;
+  $('mCerrar').onclick=cerrar;$('mReglas').onclick=reglas;$('mCats').onclick=()=>conocerCategorias();$('mCorr').onclick=corregir;$('mAV').onclick=()=>ajustesAV(menu);$('mPalm').onclick=palmares;
   $('mSon').onclick=()=>{silenciar();menu()};
   $('mFin').onclick=()=>{abrir(`<h2>¿Terminar la partida?</h2><p>Se borra el marcador y volvéis a la pantalla de inicio.</p><br><div class="lista"><button id="siFin" class="rojo">Sí, terminar</button><button id="noFin">No, seguir jugando</button></div>`);
     $('siFin').onclick=()=>{corrigiendo=false;fx.pausa=0;$('modal').hidden=true;clearInterval(reloj);borrarGuardada();pant='ajustes';S.fase='inicio';S.q=null;S.jug=[];mostrar()};$('noFin').onclick=cerrar}}

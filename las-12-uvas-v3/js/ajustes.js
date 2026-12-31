@@ -92,3 +92,11 @@ function probarCategorias(volver){let parar=false;const est={};
     $('mCerrar').onclick=()=>{parar=true;Voz.calla();musicaFase();if(volver)volver();else cerrar()}};
   const una=i=>{Son.tocar();Son.fx(CATS[i].sfx,{vol:.32,espera:1});return Voz.obligatoria([CATS[i].voz],{origen:'prueba',cat:CATS[i].k,siempre:1,subt:colCat(i)}).then(r=>{est[i]=r.fallos.length?(r.motivo||'no suena'):true})};
   pinta()}
+
+/* «Conocer las categorías»: presentación breve y opcional de los seis colores, con su locución. Se ofrece la primera vez y está en el menú. */
+function conocerCategorias(alCerrar,titulo){let parar=false;
+  abrir(`<h2>${titulo||'Las seis categorías'}</h2><p>Cada categoría tiene su color y su símbolo. Si aciertas, te llevas la uva de ese color.</p><br>
+    <div class="conoce">${CATS.map((c,i)=>`<div class="cat-btn" data-c="${i}" style="--c:${c.c}">${icoCat(i)}<span><b>${c.col}</b>${c.n}</span></div>`).join('')}</div>
+    <div class="fila-bot"><button class="boton cerrar" id="mCerrar">${alCerrar?'Jugar ya':'Cerrar'}</button></div>`);
+  const filas=$('hoja').querySelectorAll('.conoce .cat-btn'),fin=()=>{if(parar)return;parar=true;Voz.calla();cerrar();if(alCerrar)alCerrar()};$('mCerrar').onclick=fin;
+  (async()=>{Son.tocar();await Voz.obligatoria(['seis_cat'],{origen:'presentación'});for(let i=0;i<6&&!parar;i++){filas.forEach((f,k)=>f.classList.toggle('on',k==i));Son.fx(CATS[i].sfx,{vol:.3,espera:1});await Voz.obligatoria([CATS[i].voz],{origen:'presentación',cat:CATS[i].k});await new Promise(r=>setTimeout(r,280))}filas.forEach(f=>f.classList.remove('on'))})()}

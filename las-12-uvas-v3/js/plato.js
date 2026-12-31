@@ -6,7 +6,7 @@
 import * as THREE from '../lib/three.module.min.js';
 import {Reflector} from '../lib/Reflector.js';
 import {RoomEnvironment} from '../lib/RoomEnvironment.js';
-import * as D from './plato-led.js';
+import * as D from './plato-led.js?v=32';
 
 const K = 5 / 340, Y0 = .5, YT = .64, YR = 1.0, ORO = 0xffc960, RAD = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -147,7 +147,7 @@ function construirFocos() { const pos = [], hz = D.textura(D.haz());
     piv.userData = {f: .23 + i * .05, a: i * 1.7, bx: -p[0] * .03, bz: -p[1] * .03}; esc.add(piv); haces.push(piv); }); }
 
 function construirTelones() { const tex = D.textura(D.terciopelo(), {wrapS: THREE.RepeatWrapping}); tex.repeat.x = 1.4;
-  [-1, 1].forEach(l => { const t = malla(new THREE.PlaneGeometry(7, 15), std({map: tex, roughness: .85}), [l * 15.2, 7.5, 9.5]); t.rotation.y = -l * 55 * RAD; esc.add(t); }); }
+  [-1, 1].forEach(l => { const t = malla(new THREE.PlaneGeometry(6, 17), std({map: tex, roughness: .85, side: THREE.DoubleSide}), [l * 9.1, 8.3, 6.4]); t.rotation.y = -l * 28 * RAD; esc.add(t); }); }
 
 /* ---------- atriles: tantos como jugadores, con retrato (o iniciales), nombre y racimo ---------- */
 function posAtril(i, n) { const paso = Math.min(30, 200 / Math.max(1, n - 1)), a = (i - (n - 1) / 2) * paso * RAD; return V(10.6 * Math.sin(a), 0, .6 - 8 * Math.cos(a)); }
@@ -247,6 +247,7 @@ let faseAnt = '', modoAnt = '';
 P.estado = () => { const S = U.S, tab = S.cfg.modo == 'tablero', enJuego = ['ruleta', 'mover', 'elige', 'pregunta', 'resultado'].indexOf(S.fase) >= 0;
   gTablero.visible = tab; gRuleta.visible = !tab; if (S.cfg.modo != modoAnt) { modoAnt = S.cfg.modo; ultMov = performance.now(); }
   if (S.jug && S.jug.length && (enJuego || S.fase == 'fin')) { gAtriles.visible = true; pintaAtriles(); } else if (S.fase == 'inicio') { const n = S.n || 4; if (atriles.length != n) rehacerAtriles(n); gAtriles.visible = true; atriles.forEach((a, i) => { const nom = (S.nombres[i] || '').trim() || 'Jugador ' + (i + 1), F = window.Fotos, foto = F && F.imagen ? F.imagen(F.idRanura ? F.idRanura(i) : null) : null, firma = nom + (foto ? F.version : 0); a.aro.visible = false; if (a.firma != firma) { a.firma = firma; D.pintaAtril(a.cv, {nombre: nom, ini: nom[0].toUpperCase(), foto, activo: false, meta: S.cfg.meta, u: [0, 0, 0, 0, 0, 0], cats: U.CATS}); a.tex.needsUpdate = true; } }); }
+  if (faseAnt == 'fin' && S.fase != 'fin') { led.fOn = false; led.fuegos = []; led.rot = null; pintaLED(); publico.forEach(p => p.y = 0); foco.intensity = 0; P.color(null); P.enSorteo = false; if (relojSol.userData.marcas) { relojSol.userData.marcas = 0; D.pintaReloj(relojSol.userData.cv, 0, 11.92); relojSol.material.map.needsUpdate = true; } }
   if (tab && enJuego) pintaFichas();
   if (cubo.visible && S.fase != 'mover') { cubo.visible = false; cubo.userData.sombra.visible = false; }
   const enPreg = S.fase == 'pregunta' || S.fase == 'resultado';
@@ -258,7 +259,7 @@ P.estado = () => { const S = U.S, tab = S.cfg.modo == 'tablero', enJuego = ['rul
   faseAnt = S.fase; ultMov = performance.now(); };
 P.color = hex => { acentoObj.set(hex || ORO); ultMov = performance.now(); };
 P.rueda = (a, flex, para) => { rueda.rotation.y = -a * RAD; puntero.rotation.y = -(flex || 0) * RAD * 1.6; ultMov = performance.now(); if (para) { const c = U.CATS[U.S.cat != null ? U.S.cat : 0]; tiras.forEach(t => t.userData.pulso = .9); } };
-P.pregunta = q => { const c = U.CATS[q.c]; P.pintaBuje && P.pintaBuje(c.col, c.c); if (q.dec) { const j = U.S.jug[U.S.turno]; rotuloJugador(U.S.turno, 'Pregunta decisiva'); } };
+P.pregunta = q => { const c = U.CATS[q.c]; P.pintaBuje && P.pintaBuje(c.col, c.c); if (q.dec && !U.quieto()) { const i = U.S.turno; pintaAtriles(); rotuloJugador(i, 'Se juega la partida'); irA('atril', {i, vel: 2.2}); objOscuro = .74; foco.position.copy(centroAtril(i)).add(V(0, 1.6, 1.4)); foco.intensity = 70; atriles.forEach((a, k) => a.aro.visible = k == i); } };
 P.apuro = s => { if (s <= 3 && s > 0) tiras.forEach(t => t.userData.pulso = .7); };
 P.resultado = (ok, gano, gana) => { const a = atriles[U.S.turno]; if (ok && a) { foco.position.copy(centroAtril(U.S.turno)).add(V(0, 1.6, 1.4)); anim(.9, t => { foco.intensity = 18 + Math.sin(t * Math.PI) * 60; }); }   // nivel 1: se enciende un atril
   if (gana) { tiras.forEach(t => t.userData.pulso = 1.4); } pintaAtriles(); };

@@ -1,13 +1,17 @@
 # Licencias y procedencia
 
-**Música, efectos de sonido y público.** Generados el 31-12-2026 con ElevenLabs (Music y Sound Effects) desde la cuenta de Ramón Alcalá (plan Creator), a partir de descripciones escritas para este juego, y después cortados, nivelados y puestos en bucle con los programas de `herramientas/audio/elevenlabs/`.
-Las descripciones no nombran ni piden imitar ninguna canción, sintonía de televisión, película ni artista.
-Su uso se rige por las condiciones del plan de esa cuenta de ElevenLabs.
+**Motor 3D.** Three.js r170 y sus complementos Reflector y RoomEnvironment, con licencia MIT (`lib/LICENCIA-three.txt`).
 
-**Voz del presentador.** Generada con ElevenLabs (modelo Eleven Multilingual v2) con la voz «Bobby» de su biblioteca de voces, en castellano. No se ha clonado ni se ha pedido imitar la voz de ninguna persona.
+**Decorado.** Toda la geometría, los materiales y las texturas (pantalla con la Puerta del Sol, reloj, logotipo, atriles) están hechos por programa para este juego. No se usa ninguna imagen externa; la imagen de referencia del plató solo ha servido de guía de estilo.
 
-**Sonidos pequeños de interfaz** (`clic1, clic2, selec, atras, resp1–4, elegir, uva_vuela`). Sintetizados por programa para este juego (`herramientas/audio/sfx.py`).
+**Música, efectos de sonido y público.** Generados el 31-12-2026 con ElevenLabs (Music y Sound Effects) desde la cuenta de Ramón Alcalá (plan Creator), a partir de descripciones escritas para este juego, y tratados con los programas de `herramientas/audio/elevenlabs/`. Las descripciones no nombran ni piden imitar ninguna canción, sintonía de televisión ni artista. Su uso se rige por las condiciones de esa cuenta.
 
-**Tipografías.** Bitter y Fira Sans, ambas con licencia SIL Open Font License 1.1.
+**Voz del presentador.** Generada con ElevenLabs (Eleven Multilingual v2) con la voz «Bobby» de su biblioteca, en castellano. No se ha clonado ni se ha pedido imitar la voz de ninguna persona. Las locuciones de la V3 (seis categorías y avisos) son de la misma voz y sesión de trabajo.
+
+**Sonidos pequeños de interfaz.** Sintetizados por programa (`herramientas/audio/sfx.py`).
+
+**Tipografías.** Bitter y Fira Sans, licencia SIL Open Font License 1.1.
 
 **Preguntas, código, dibujos y diseño.** Hechos para este juego.
+
+**Fotos de los concursantes.** No forman parte de este repositorio ni de la web: cada familia carga las suyas en su dispositivo.

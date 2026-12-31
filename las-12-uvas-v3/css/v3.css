@@ -171,3 +171,9 @@ html.p3d .fin-feliz span{font-size:clamp(40px,6.5vw,120px)}html.p3d .fin-feliz s
 .sor-j .ficha.foto{width:clamp(70px,9vw,120px);height:clamp(70px,9vw,120px)}
 html.p3d .fin-ante:not(.cambia)+.fin-reloj{visibility:hidden}
 .postal-prev{width:100%;border-radius:12px;border:2px solid var(--tinta);margin:6px 0 12px;display:block}.marca-rec.oscuro{color:var(--tinta)}
+.conoce{display:grid;grid-template-columns:1fr 1fr;gap:12px}.conoce .cat-btn{font-size:19px!important;box-shadow:0 0 0 3px var(--c);transition:transform .2s,box-shadow .2s}
+.conoce .cat-btn.on{transform:scale(1.05);box-shadow:0 0 0 6px var(--c),0 0 40px var(--c)}
+.resp:focus-visible,.cat-btn:focus-visible,#sigue:focus-visible{outline:5px solid #F5C518;outline-offset:3px}
+.destino:focus-visible{outline:none;stroke:#F5C518;stroke-width:11}
+@media (max-width:560px){.conoce,.prueba-cat{grid-template-columns:1fr}}
+@media (orientation:portrait){.zona{overflow-y:auto;justify-content:flex-start}#vPregunta,#vElige{margin:auto 0}}
