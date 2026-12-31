@@ -12,12 +12,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='11' r='6' fill='%238457D9'/%3E%3Ccircle cx='22' cy='11' r='6' fill='%23F47B20'/%3E%3Ccircle cx='16' cy='21' r='6' fill='%23F5C518'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/fuentes.css?v=50">
-<link rel="stylesheet" href="css/juego.css?v=50">
-<link rel="stylesheet" href="css/v2.css?v=50">
-<link rel="stylesheet" href="css/v3.css?v=50">
-<link rel="stylesheet" href="css/v4.css?v=50">
-<link rel="stylesheet" href="css/v5.css?v=50">
+<link rel="stylesheet" href="css/fuentes.css?v=51">
+<link rel="stylesheet" href="css/juego.css?v=51">
+<link rel="stylesheet" href="css/v2.css?v=51">
+<link rel="stylesheet" href="css/v3.css?v=51">
+<link rel="stylesheet" href="css/v4.css?v=51">
+<link rel="stylesheet" href="css/v5.css?v=51">
 </head>
 <body>
 
@@ -25,6 +25,7 @@
 <div id="telon" role="button" tabindex="0" aria-label="Entrar en Las 12 uvas">
   <i class="tel-izq"></i><i class="tel-der"></i>
   <div class="tel-centro"><span id="telonLogo"></span><p class="tit tel-tit">Las 12 uvas</p><p class="tel-toca">Toca para abrir el telón</p><p class="tel-nota">Con sonido se disfruta mucho más: sube el volumen</p>
+    <button class="tel-mudo" id="telMudo" hidden>El sonido está apagado. Toca para activarlo</button>
     <label class="tel-fam"><span id="telFamT">Cargar el paquete familiar</span><input type="file" id="fImportaT" accept=".json,application/json" hidden></label><p class="tel-fam-n" id="telFamN"></p></div>
 </div>
 <!-- ============ PORTADA ============ -->
@@ -106,28 +107,29 @@
 <div id="fx" hidden></div>
 <div id="avisos" aria-live="polite"></div>
 <div id="subt" role="status" hidden></div>
+<button id="sinSonido" class="sin-sonido" hidden>Toca aquí para recuperar el sonido</button>
 <div id="dado3d" hidden></div>
 <canvas id="fxc"></canvas>
 
 <!-- Datos -->
-<script src="js/datos/preguntas-historia.js?v=50"></script>
-<script src="js/datos/preguntas-deportes.js?v=50"></script>
-<script src="js/datos/preguntas-cine.js?v=50"></script>
-<script src="js/datos/preguntas-actualidad.js?v=50"></script>
-<script src="js/datos/preguntas-ciencia.js?v=50"></script>
-<script src="js/datos/preguntas-geografia.js?v=50"></script>
-<script src="js/audio-manifiesto.js?v=50"></script>
-<script src="js/voz-catalogo.js?v=50"></script>
-<script src="js/precache-lista.js?v=50"></script>
+<script src="js/datos/preguntas-historia.js?v=51"></script>
+<script src="js/datos/preguntas-deportes.js?v=51"></script>
+<script src="js/datos/preguntas-cine.js?v=51"></script>
+<script src="js/datos/preguntas-actualidad.js?v=51"></script>
+<script src="js/datos/preguntas-ciencia.js?v=51"></script>
+<script src="js/datos/preguntas-geografia.js?v=51"></script>
+<script src="js/audio-manifiesto.js?v=51"></script>
+<script src="js/voz-catalogo.js?v=51"></script>
+<script src="js/precache-lista.js?v=51"></script>
 <!-- Módulos (el orden importa) -->
-<script src="js/ajustes.js?v=50"></script>
-<script src="js/audio.js?v=50"></script>
-<script src="js/voz.js?v=50"></script>
-<script src="js/estadisticas.js?v=50"></script>
-<script src="js/fotos.js?v=50"></script>
-<script src="js/juego.js?v=50"></script>
-<script src="js/final.js?v=50"></script>
-<script src="js/arranque.js?v=50"></script>
-<script type="module" src="js/plato.js?v=50"></script>
+<script src="js/ajustes.js?v=51"></script>
+<script src="js/audio.js?v=51"></script>
+<script src="js/voz.js?v=51"></script>
+<script src="js/estadisticas.js?v=51"></script>
+<script src="js/fotos.js?v=51"></script>
+<script src="js/juego.js?v=51"></script>
+<script src="js/final.js?v=51"></script>
+<script src="js/arranque.js?v=51"></script>
+<script type="module" src="js/plato.js?v=51"></script>
 </body>
 </html>

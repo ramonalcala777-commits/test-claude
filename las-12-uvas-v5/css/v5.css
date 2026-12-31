@@ -38,3 +38,6 @@ html.plano-corto .rcaja,html.plano-corto #vRuleta .pie,html.plano-corto .tbar{op
 html.p3d #fx.negro{background:linear-gradient(rgba(2,6,5,0) 40%,rgba(2,6,5,.9) 74%)}
 html.p3d .decis{position:absolute;left:0;right:0;bottom:3.5vh;padding:0 3vw;display:flex;flex-direction:column;align-items:center;gap:.8vh}
 html.p3d .decis h2{font-size:clamp(30px,4.6vw,90px);line-height:1.05;margin:0}html.p3d .decis-ante{font-size:clamp(18px,2vw,38px)!important;margin:0}
+/* Sonido: aviso si el sistema lo ha cortado y si se dejó apagado en otra partida */
+.sin-sonido{position:fixed;left:50%;top:2vh;transform:translateX(-50%);z-index:95;background:#F5C518;color:#1C1A17;font-weight:700;font-size:clamp(15px,1.4vw,26px);padding:.5em 1.3em;border-radius:99px;border:3px solid #1C1A17;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+.tel-mudo{display:block;margin:1.6vh auto 0;background:#F5C518;color:#1C1A17;font-weight:700;font-size:clamp(14px,1.25vw,22px);padding:.5em 1.2em;border-radius:99px}

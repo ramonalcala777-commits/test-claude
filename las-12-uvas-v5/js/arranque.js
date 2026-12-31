@@ -31,6 +31,7 @@ if(hot&&hot.ready)hot.ready(arrancar);else arrancar((hot&&hot.data)||{});
 window.uvas={get S(){return S},get pant(){return pant},mostrar,X,Son,Voz,fx,get girando(){return girando},CATS,ICONOS,inicial,total,objetivo,calidad,quieto,ritmo,posFichas,lideres,racimo,clasifica,textoDesempate,responder,revelar,
   geo:{nodo,esUva,esTira,catCasilla,NC,CENTRO,AGUJAS,TR0,TR1,RC},get fotos(){return window.Fotos||null}};
 if(DEMO){const e=document.createElement('div');e.className='demo-chapa';e.textContent='Demostración · no se guarda nada';document.body.appendChild(e)}
+$('telMudo').hidden=!X.mudo;$('telMudo').onclick=e=>{e.stopPropagation();silenciar(0);$('telMudo').hidden=true;Son.tocar();Son.fx('selec',{espera:1})};   // si en otra partida se dejó sin sonido, se ve y se arregla desde el telón
 try{pintarTelonFam()}catch(e){}   // el telón dice quién juega esta noche si ya hay concursantes guardados
 document.dispatchEvent(new Event('uvas-listo'));
 addEventListener('resize',()=>{lienzo()});

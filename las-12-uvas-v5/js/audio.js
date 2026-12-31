@@ -9,6 +9,7 @@
 const Son=(()=>{
   const RUTA='audio/',MAN=(window.AUDIO_MANIFIESTO||{}).musica||{};
   const BASE={musica:.8,efectos:.85,ambiente:.8,voz:1.7},MAX_SEG_MUSICA=250; // niveles de mezcla de cada canal y segundos de música que se guardan descodificados
+  let roto=false,avisoTm=0;   // roto: el sistema ha dejado mudo el motor (pasa al cerrar y volver a abrir, sobre todo en iPhone y iPad)
   let ctx=null,N=null,mus=null,deseada=null,opDeseada=null,vozAct=null,despierto=false;
   const bufs=new Map(),pend=new Map(),fallos={},usoMus=[],turnoVar={};
   // Si una pieza tiene dos versiones (nombre_1 y nombre_2), cada vez que vuelve a sonar toca la otra.
@@ -18,6 +19,8 @@ const Son=(()=>{
     if(ctx)return ctx;
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
     try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(e2){ctx=null;return null}}
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   // en iPhone y iPad: se oye aunque esté puesto el botón de silencio
+    const este=ctx;ctx.onstatechange=()=>{if(ctx===este&&despierto&&!document.hidden&&ctx.state!=='running')vigila(500)};
     const lim=ctx.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=3;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.22;
     const general=ctx.createGain();general.connect(lim);lim.connect(ctx.destination);
     N={general,bus:{}};
@@ -28,16 +31,29 @@ const Son=(()=>{
     pon(N.general.gain,X.mudo?0:X.vol.general);
     for(const k in N.bus)pon(N.bus[k].g.gain,(k=='ambiente'&&!X.publico)?0:X.vol[k]*BASE[k])}
   // Hay que llamarlo dentro de un gesto del usuario (toque o tecla): es lo que deja sonar en iPad y en el resto de navegadores.
-  function tocar(){const c=crear();if(!c)return null;
+  function tocar(){if(roto)reiniciar();const c=crear();if(!c)return null;
     if(c.state!=='running'){try{const p=c.resume();if(p&&p.then)p.then(alDespertar,()=>{})}catch(e){}}else alDespertar();
+    vigila(700);
     if(!despierto){despierto=true;try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}
     return c}
+  /* Vigilante: comprueba que el motor suena de verdad (en marcha y con su reloj avanzando). Si no, lo marca como roto, lo avisa
+     y lo rehace entero en el siguiente toque, con la música por donde tocaba. Los sonidos ya descargados se aprovechan. */
+  let vigTm=0;
+  function vigila(ms){if(!ctx||vigTm)return;const c=ctx,t0=c.currentTime;vigTm=setTimeout(()=>{vigTm=0;if(c!==ctx||document.hidden||!despierto)return;
+    if(c.state==='running'&&c.currentTime-t0>.03){roto=false;rotulo(false);return}
+    roto=true;rotulo(true)},ms||500)}
+  function rotulo(si){const e=document.getElementById('sinSonido');if(e)e.hidden=!si}
+  function reiniciar(){const viejo=ctx,d=deseada,o=opDeseada;roto=false;ctx=null;N=null;mus=null;vozAct=null;if(viejo)try{viejo.onstatechange=null;viejo.close().catch(()=>{})}catch(e){}
+    clearTimeout(vigTm);vigTm=0;if(!crear())return;try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+    try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}catch(e){}
+    deseada=null;if(d)musica(d,Object.assign({},o,{entrada:.3,desde:0}));vigila(800)}
+  function vuelve(){if(!ctx||!despierto||document.hidden)return;try{const p=ctx.resume();if(p&&p.then)p.then(alDespertar,()=>{})}catch(e){}vigila(600)}
   function alDespertar(){if(deseada&&!mus){const d=deseada;musica(d,opDeseada)}}
 
   function cargar(ruta){
     if(bufs.has(ruta))return Promise.resolve(bufs.get(ruta));
     if(pend.has(ruta))return pend.get(ruta);
-    const p=fetch(RUTA+ruta+'.mp3?v=50').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()})
+    const p=fetch(RUTA+ruta+'.mp3?v=51').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()})
       .then(a=>new Promise((ok,ko)=>{const c=crear();if(!c){ko(new Error('sin audio'));return}const pr=c.decodeAudioData(a,ok,ko);if(pr&&pr.catch)pr.catch(()=>{})}))
       .then(b=>{bufs.set(ruta,b);pend.delete(ruta);return b})
       .catch(e=>{pend.delete(ruta);fallos[ruta]=String(e&&e.message||e);return null});
@@ -93,8 +109,9 @@ const Son=(()=>{
       const yo={nombre,arch,s,g,vol:o.vol==null?1:o.vol};mus=yo;recordar(ruta);
       s.onended=()=>{if(mus!==yo)return;mus=null;if(deseada===nombre)deseada=null;if(o.alTerminar)o.alTerminar()}})}
 
-  document.addEventListener('visibilitychange',()=>{if(!ctx)return;try{if(document.hidden)ctx.suspend();else if(despierto)ctx.resume()}catch(e){}});
-  ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,tocar,{capture:true,passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;try{if(document.hidden)ctx.suspend().catch(()=>{});else vuelve()}catch(e){}});
+  addEventListener('pageshow',vuelve);addEventListener('focus',vuelve);
+  ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,tocar,{capture:true,passive:true}));
 
   return {crear,tocar,volumenes,cargar,precargar,fx,voz,vozClip,callar,agachar,musica,
     climax:n=>(MAN[n]||MAN[n+'_1']||{}).climax||0,versiones:n=>MAN[n]?[n]:[1,2,3,4,5].filter(k=>MAN[n+'_'+k]).map(k=>n+'_'+k),

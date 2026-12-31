@@ -5,9 +5,9 @@
    se proyecta sobre el plano del tablero con una homografía, así los toques y el foco del teclado siguen siendo HTML accesible. */
 import * as THREE from '../lib/three.module.min.js';
 import {Reflector} from '../lib/Reflector.js';
-import * as D from './plato-led.js?v=50';
-import {crearGente} from './plato-gente.js?v=50';
-import {crearSol} from './plato-sol.js?v=50';
+import * as D from './plato-led.js?v=51';
+import {crearGente} from './plato-gente.js?v=51';
+import {crearSol} from './plato-sol.js?v=51';
 
 const K = 5 / 340, Y0 = .5, YT = .64, YR = 1.0, ORO = 0xffc960, RAD = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);

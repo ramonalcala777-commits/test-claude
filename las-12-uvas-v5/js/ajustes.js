@@ -41,7 +41,7 @@ function palmares(){const h=leerHistorial().slice().reverse(),v=victorias(),fech
   $('mCerrar').onclick=cerrar;if($('hBorra'))$('hBorra').onclick=()=>{abrir(`<h2>¿Borrar el historial?</h2><p>Se borran las ${h.length} partidas guardadas. No se puede deshacer.</p><br><div class="lista"><button id="siB" class="rojo">Sí, borrar</button><button id="noB">No, dejarlo</button></div>`);
     $('siB').onclick=()=>{try{localStorage.removeItem(CLAVE_H)}catch(e){}palmares()};$('noB').onclick=palmares}}
 /* Sin conexión: los archivos del juego se van guardando en el dispositivo; sw.js los sirve cuando no hay red. */
-const CACHE_JUEGO='uvas12v5-c1';let sinRed={hechos:0,total:(window.PRECACHE||[]).length,activo:false};
+const CACHE_JUEGO='uvas12v5-c2';let sinRed={hechos:0,total:(window.PRECACHE||[]).length,activo:false};
 function guardarParaSinConexion(){if(!('caches' in window)||!('serviceWorker' in navigator)||sinRed.activo||!sinRed.total)return;sinRed.activo=true;
   caches.open(CACHE_JUEGO).then(async c=>{const ya=new Set((await c.keys()).map(r=>r.url));sinRed.hechos=0;
     for(const u of window.PRECACHE){const abs=new URL(u,location.href).href;if(ya.has(abs)){sinRed.hechos++;continue}
